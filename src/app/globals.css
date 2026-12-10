@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f7f5f0;
+  --color-surface: #ffffff;
+  --color-ink: #17181a;
+  --color-ink-2: #45484d;
+  --color-ink-3: #6b6f76;
+  --color-rule: #e2ded5;
+  --color-rule-2: #cfc9bc;
+  --color-accent: #b4361e;
+  --color-accent-strong: #8f2814;
+  --color-focus: #1d5bd8;
+  --color-green-bg: #e3f3e6;
+  --color-green-fg: #1d6b32;
+  --color-blue-bg: #e2edfb;
+  --color-blue-fg: #1d4f99;
+  --color-yellow-bg: #fbf0cf;
+  --color-yellow-fg: #7a5a00;
+  --color-red-bg: #fbe4e0;
+  --color-red-fg: #9b2512;
+  --color-grey-bg: #ecebe7;
+  --color-grey-fg: #4a4b4f;
+  --font-sans: var(--font-latn), var(--font-deva), var(--font-beng), var(--font-taml), var(--font-jpan), system-ui, sans-serif;
+  --font-serif: var(--font-serif), Georgia, serif;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+/* Script-appropriate fonts, chosen by language tag (BCP-47) — not by guessing. */
+:lang(hi), :lang(mr), :lang(ne), :lang(sa), :lang(mai), :lang(brx), :lang(doi), :lang(bho), :lang(awa), :lang(mag), :lang(hne), :lang(raj), :lang(bgc), :lang(bhb), :lang(kru), :lang(unr), :lang(gom-Deva), :lang(ks-Deva), :lang(sd-Deva), :lang(sat-Deva), :lang(gon-Deva) {
+  font-family: var(--font-deva), var(--font-latn), sans-serif;
+  line-height: 1.75;
+}
+:lang(bn), :lang(as), :lang(mni-Beng), :lang(sat-Beng), :lang(trp-Beng) { font-family: var(--font-beng), var(--font-latn), sans-serif; line-height: 1.75; }
+:lang(gu) { font-family: var(--font-gujr), var(--font-latn), sans-serif; line-height: 1.75; }
+:lang(pa-Guru), :lang(pa) { font-family: var(--font-guru), var(--font-latn), sans-serif; line-height: 1.75; }
+:lang(kn), :lang(gom-Knda), :lang(tcy-Knda), :lang(tcy), :lang(kfa) { font-family: var(--font-knda), var(--font-latn), sans-serif; line-height: 1.8; }
+:lang(ml), :lang(tcy-Mlym) { font-family: var(--font-mlym), var(--font-latn), sans-serif; line-height: 1.8; }
+:lang(or), :lang(sat-Orya) { font-family: var(--font-orya), var(--font-latn), sans-serif; line-height: 1.75; }
+:lang(ta) { font-family: var(--font-taml), var(--font-latn), sans-serif; line-height: 1.8; }
+:lang(te), :lang(gon-Telu) { font-family: var(--font-telu), var(--font-latn), sans-serif; line-height: 1.8; }
+/* Nastaliq needs generous line height: its stacked forms are tall. */
+:lang(ur), :lang(ks-Arab), :lang(ks), :lang(pa-Arab) { font-family: var(--font-arab), var(--font-arabnaskh), sans-serif; line-height: 2.3; }
+:lang(sd-Arab), :lang(sd) { font-family: var(--font-arabnaskh), var(--font-arab), sans-serif; line-height: 2; }
+:lang(sat-Olck), :lang(sat) { font-family: var(--font-olck), var(--font-latn), sans-serif; }
+:lang(mni-Mtei), :lang(mni) { font-family: var(--font-mtei), var(--font-latn), sans-serif; }
+:lang(ja) { font-family: var(--font-jpan), var(--font-latn), sans-serif; }
+
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; border-radius: 4px; }
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: 1rem; top: 1rem; z-index: 50; background: #fff; padding: .5rem 1rem; border-radius: .375rem; }
+
+.ins { background: #d9f2dc; color: #135c25; text-decoration: none; border-radius: 3px; padding: 0 2px; }
+.del { background: #fbe1dc; color: #8a2010; text-decoration: line-through; border-radius: 3px; padding: 0 2px; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

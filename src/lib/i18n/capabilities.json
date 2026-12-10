@@ -1,0 +1,473 @@
+{
+ "generatedAt": "2026-12-10T10:21:46.513Z",
+ "model": "gemini-3.5-flash-lite",
+ "method": "Automated smoke test only — NOT fluent-speaker review. For each tag, three fixed English news sentences (attributed count, negation with 'so far', names + time) are machine-translated, then independently back-translated to English in a separate call. Checks: share of letters in the expected script (≥0.6, and no letters from any other script; skipped for Latin-script languages, which instead must differ from the English source), digits 8 and 7:40 preserved in any digit system, negation and 'so far' survive back-translation, the names Shibuya/Shinjuku/JR East are rendered and present, attribution survives back-translation. 'interface' reflects whether a machine-draft UI catalogue exists in src/lib/i18n/messages.",
+ "languages": {
+  "as": {
+   "language": "Assamese",
+   "script": "Beng",
+   "interface": "machine-draft",
+   "machineTranslation": "failed-smoke",
+   "humanReview": "none",
+   "checks": {
+    "allItemsReturned": true,
+    "scriptShare": 0.983,
+    "scriptOk": true,
+    "foreignScriptLetters": [
+     "ո",
+     "ւ",
+     "յ"
+    ],
+    "numbersOk": true,
+    "negationOk": true,
+    "soFarOk": true,
+    "namesOk": true,
+    "attributionOk": true,
+    "names": [
+     {
+      "name": "Shibuya",
+      "rendered": "ছিবույ",
+      "present": true
+     },
+     {
+      "name": "Shinjuku",
+      "rendered": "ছিনজুকুৰ",
+      "present": true
+     },
+     {
+      "name": "JR East",
+      "rendered": "জে আৰ ইষ্টে",
+      "present": true
+     }
+    ]
+   },
+   "samples": [
+    {
+     "id": "a",
+     "source": "Fire officials say 8 fire tenders were sent to the spot.",
+     "translation": "আগ্নি নিৰ্বাপক বিষয়াসকলে কয় যে ৮ খন অগ্নি নিৰ্বাপক গাড়ী ঘটনাস্থলীলৈ প্ৰেৰণ কৰা হৈছিল।",
+     "backTranslation": "Fire officials said that 8 fire engines were dispatched to the scene."
+    },
+    {
+     "id": "b",
+     "source": "No casualties have been reported so far.",
+     "translation": "এতিয়ালৈকে কোনো হতাহতৰ খবৰ পোৱা হোৱা নাই।",
+     "backTranslation": "No casualties have been reported so far."
+    },
+    {
+     "id": "c",
+     "source": "Trains between Shibuya and Shinjuku were suspended at 7:40 this morning, JR East said.",
+     "translation": "জে আৰ ইষ্টে কয় যে ছিবույ আৰু ছিনজুকুৰ মাজৰ ৰে’লসমূহ আজি পুৱা ৭:৪০ বজাত স্থগিত ৰখা হৈছিল।",
+     "backTranslation": "JR East said that trains between Shibuya and Shinjuku were suspended at 7:40 AM today."
+    }
+   ],
+   "testedAt": "2026-12-10T10:22:22.182Z",
+   "error": null
+  },
+  "bn": {
+   "language": "Bengali",
+   "script": "Beng",
+   "interface": "machine-draft",
+   "machineTranslation": "passed-smoke",
+   "humanReview": "none",
+   "checks": {
+    "allItemsReturned": true,
+    "scriptShare": 0.97,
+    "scriptOk": true,
+    "foreignScriptLetters": [],
+    "numbersOk": true,
+    "negationOk": true,
+    "soFarOk": true,
+    "namesOk": true,
+    "attributionOk": true,
+    "names": [
+     {
+      "name": "Shibuya",
+      "rendered": "শিibuya",
+      "present": true
+     },
+     {
+      "name": "Shinjuku",
+      "rendered": "শিনজুকুর",
+      "present": true
+     },
+     {
+      "name": "JR East",
+      "rendered": "জেআর ইস্ট",
+      "present": true
+     }
+    ]
+   },
+   "samples": [
+    {
+     "id": "a",
+     "source": "Fire officials say 8 fire tenders were sent to the spot.",
+     "translation": "দমকল কর্মকর্তারা বলছেন যে ঘটনাস্থলে ৮টি দমকলের ইঞ্জিন পাঠানো হয়েছে।",
+     "backTranslation": "Fire service officials are saying that 8 fire engines have been sent to the scene."
+    },
+    {
+     "id": "b",
+     "source": "No casualties have been reported so far.",
+     "translation": "এখনও পর্যন্ত কোনো হতাহতের খবর পাওয়া যায়নি।",
+     "backTranslation": "Until now no news of casualties has been obtained."
+    },
+    {
+     "id": "c",
+     "source": "Trains between Shibuya and Shinjuku were suspended at 7:40 this morning, JR East said.",
+     "translation": "আজ সকালে ৭:৪০ মিনিটে শিibuya এবং শিনজুকুর মধ্যে ট্রেন চলাচল স্থগিত করা হয়েছিল, জেআর ইস্ট জানিয়েছে।",
+     "backTranslation": "This morning at 7:40 minutes train movement between Shibuya and Shinjuku was suspended, JR East has stated."
+    }
+   ],
+   "testedAt": "2026-12-10T10:22:26.222Z",
+   "error": null
+  },
+  "brx": {
+   "language": "Bodo",
+   "script": "Deva",
+   "interface": "machine-draft",
+   "machineTranslation": "failed-smoke",
+   "humanReview": "none",
+   "checks": {
+    "allItemsReturned": true,
+    "scriptShare": 0.995,
+    "scriptOk": true,
+    "foreignScriptLetters": [
+     "們"
+    ],
+    "numbersOk": true,
+    "negationOk": true,
+    "soFarOk": true,
+    "namesOk": true,
+    "attributionOk": true,
+    "names": [
+     {
+      "name": "Shibuya",
+      "rendered": "सिबुया",
+      "present": true
+     },
+     {
+      "name": "Shinjuku",
+      "rendered": "सिन्जुकु",
+      "present": true
+     },
+     {
+      "name": "JR East",
+      "rendered": "JR East",
+      "present": true
+     }
+    ]
+   },
+   "samples": [
+    {
+     "id": "a",
+     "source": "Fire officials say 8 fire tenders were sent to the spot.",
+     "translation": "आगोथारि बिफाननि फोरोंगिरिफोरा बुङोदि ८ आगोथारि गाडि們खौ जायगायाव दैथायहरजादोंमोन।",
+     "backTranslation": "The teachers of the fire department say that 8 fire vehicles were sent to the spot."
+    },
+    {
+     "id": "b",
+     "source": "No casualties have been reported so far.",
+     "translation": "दायोसिम जुनियाै खहा जादों होनना खौरां मोनथियाखै।",
+     "backTranslation": "Until now, no news of any major damage has been received."
+    },
+    {
+     "id": "c",
+     "source": "Trains between Shibuya and Shinjuku were suspended at 7:40 this morning, JR East said.",
+     "translation": "सिबुया आरो सिन्जुकुनि गेजेराव थानाय ट्रेनफोरा दिनै फुंखानाव ७:४० रिंगाव बोन्दैनो दंमोन, JR East आ बुंदों।",
+     "backTranslation": "Trains running between Shibuya and Shinjuku were stopped today in the morning at 7:40, JR East said."
+    }
+   ],
+   "testedAt": "2026-12-10T10:22:32.565Z",
+   "error": null
+  },
+  "doi": {
+   "language": "Dogri",
+   "script": "Deva",
+   "interface": "machine-draft",
+   "machineTranslation": "passed-smoke",
+   "humanReview": "none",
+   "checks": {
+    "allItemsReturned": true,
+    "scriptShare": 1,
+    "scriptOk": true,
+    "foreignScriptLetters": [],
+    "numbersOk": true,
+    "negationOk": true,
+    "soFarOk": true,
+    "namesOk": true,
+    "attributionOk": true,
+    "names": [
+     {
+      "name": "Shibuya",
+      "rendered": "शिबूया",
+      "present": true
+     },
+     {
+      "name": "Shinjuku",
+      "rendered": "शिनजुकू",
+      "present": true
+     },
+     {
+      "name": "JR East",
+      "rendered": "जेआर ईस्ट",
+      "present": true
+     }
+    ]
+   },
+   "samples": [
+    {
+     "id": "a",
+     "source": "Fire officials say 8 fire tenders were sent to the spot.",
+     "translation": "फायर आधिकारी आख़न जे मौके पर 8 फायर टेंडर भेजे गे।",
+     "backTranslation": "Fire officer said that 8 fire tenders were sent to the spot."
+    },
+    {
+     "id": "b",
+     "source": "No casualties have been reported so far.",
+     "translation": "अभी तगर कुक्खी जानी नुकसान दी रिपोर्ट नेईं ऐ।",
+     "backTranslation": "Till now there is no report of any loss of life."
+    },
+    {
+     "id": "c",
+     "source": "Trains between Shibuya and Shinjuku were suspended at 7:40 this morning, JR East said.",
+     "translation": "जेआर ईस्ट आक्खेया जे अज्ज सबवे 7:40 बजे शिबूया ते शिनजुकू बिचाकार ट्रेनां मुत्तक हिय्यां।",
+     "backTranslation": "JR East said that today subways between 7:40 pm Shibuya and Shinjuku trains were stopped."
+    }
+   ],
+   "testedAt": "2026-12-10T10:22:58.322Z",
+   "error": null
+  },
+  "gu": {
+   "language": "Gujarati",
+   "script": "Gujr",
+   "interface": "failed",
+   "machineTranslation": "passed-smoke",
+   "humanReview": "none",
+   "checks": {
+    "allItemsReturned": true,
+    "scriptShare": 1,
+    "scriptOk": true,
+    "foreignScriptLetters": [],
+    "numbersOk": true,
+    "negationOk": true,
+    "soFarOk": true,
+    "namesOk": true,
+    "attributionOk": true,
+    "names": [
+     {
+      "name": "Shibuya",
+      "rendered": "શિબુયા",
+      "present": true
+     },
+     {
+      "name": "Shinjuku",
+      "rendered": "શિંજુકુ",
+      "present": true
+     },
+     {
+      "name": "JR East",
+      "rendered": "જેઆર ઇસ્ટ",
+      "present": true
+     }
+    ]
+   },
+   "samples": [
+    {
+     "id": "a",
+     "source": "Fire officials say 8 fire tenders were sent to the spot.",
+     "translation": "ફાયર અધિકારીઓનું કહેવું છે કે 8 ફાયર ટેન્ડરને સ્થળ પર મોકલવામાં આવ્યા હતા.",
+     "backTranslation": "Fire officials say that 8 fire tenders were sent to the spot."
+    },
+    {
+     "id": "b",
+     "source": "No casualties have been reported so far.",
+     "translation": "અત્યાર સુધી કોઈ જાનહાનિના અહેવાલ નથી.",
+     "backTranslation": "No casualties have been reported so far."
+    },
+    {
+     "id": "c",
+     "source": "Trains between Shibuya and Shinjuku were suspended at 7:40 this morning, JR East said.",
+     "translation": "જેઆર ઇસ્ટના જણાવ્યા અનુસાર શિબુયા અને શિંજુકુ વચ્ચેની ટ્રેનો આજે સવારે 7:40 વાગ્યે સ્થગિત કરવામાં આવી હતી.",
+     "backTranslation": "According to JR East, trains between Shibuya and Shinjuku were suspended at 7:40 am today."
+    }
+   ],
+   "testedAt": "2026-12-10T10:23:25.031Z",
+   "error": null
+  },
+  "hi": {
+   "language": "Hindi",
+   "script": "Deva",
+   "interface": "machine-draft",
+   "machineTranslation": "passed-smoke",
+   "humanReview": "none",
+   "checks": {
+    "allItemsReturned": true,
+    "scriptShare": 1,
+    "scriptOk": true,
+    "foreignScriptLetters": [],
+    "numbersOk": true,
+    "negationOk": true,
+    "soFarOk": true,
+    "namesOk": true,
+    "attributionOk": true,
+    "names": [
+     {
+      "name": "Shibuya",
+      "rendered": "शिबुया",
+      "present": true
+     },
+     {
+      "name": "Shinjuku",
+      "rendered": "शिनजुकु",
+      "present": true
+     },
+     {
+      "name": "JR East",
+      "rendered": "जेआर ईस्ट",
+      "present": true
+     }
+    ]
+   },
+   "samples": [
+    {
+     "id": "a",
+     "source": "Fire officials say 8 fire tenders were sent to the spot.",
+     "translation": "अग्निशमन अधिकारियों का कहना है कि 8 दमकल गाड़ियां मौके पर भेजी गईं।",
+     "backTranslation": "Fire officials say that 8 fire trucks were sent to the spot."
+    },
+    {
+     "id": "b",
+     "source": "No casualties have been reported so far.",
+     "translation": "अब तक किसी के हताहत होने की खबर नहीं है।",
+     "backTranslation": "No casualties have been reported so far."
+    },
+    {
+     "id": "c",
+     "source": "Trains between Shibuya and Shinjuku were suspended at 7:40 this morning, JR East said.",
+     "translation": "जेआर ईस्ट ने कहा कि शिबुया और शिनजुकु के बीच ट्रेनें आज सुबह 7:40 बजे स्थगित कर दी गईं।",
+     "backTranslation": "JR East said that trains between Shibuya and Shinjuku were suspended at 7:40 this morning."
+    }
+   ],
+   "testedAt": "2026-12-10T10:23:45.924Z",
+   "error": null
+  },
+  "kn": {
+   "language": "Kannada",
+   "script": "Knda",
+   "interface": "machine-draft",
+   "machineTranslation": "passed-smoke",
+   "humanReview": "none",
+   "checks": {
+    "allItemsReturned": true,
+    "scriptShare": 0.969,
+    "scriptOk": true,
+    "foreignScriptLetters": [],
+    "numbersOk": true,
+    "negationOk": true,
+    "soFarOk": true,
+    "namesOk": true,
+    "attributionOk": true,
+    "names": [
+     {
+      "name": "Shibuya",
+      "rendered": "ಶಿಬುಯಾ",
+      "present": true
+     },
+     {
+      "name": "Shinjuku",
+      "rendered": "ಶinjuku",
+      "present": true
+     },
+     {
+      "name": "JR East",
+      "rendered": "ಜೆಆರ್ ಈಸ್ಟ್",
+      "present": true
+     }
+    ]
+   },
+   "samples": [
+    {
+     "id": "a",
+     "source": "Fire officials say 8 fire tenders were sent to the spot.",
+     "translation": "ಅಗ್ನಿಶಾಮಕ ಅಧಿಕಾರಿಗಳ ಪ್ರಕಾರ 8 ಅಗ್ನಿಶಾಮಕ ವಾಹನಗಳನ್ನು ಸ್ಥಳಕ್ಕೆ ಕಳುಹಿಸಲಾಗಿದೆ.",
+     "backTranslation": "According to fire officers, 8 fire vehicles have been sent to the spot."
+    },
+    {
+     "id": "b",
+     "source": "No casualties have been reported so far.",
+     "translation": "ಇಲ್ಲಿಯವರೆಗೆ ಯಾವುದೇ ಸಾವುನೋವುಗಳು ವರದಿಯಾಗಿಲ್ಲ.",
+     "backTranslation": "No casualties have been reported until now."
+    },
+    {
+     "id": "c",
+     "source": "Trains between Shibuya and Shinjuku were suspended at 7:40 this morning, JR East said.",
+     "translation": "ಇಂದು ಬೆಳಿಗ್ಗೆ 7:40 ಕ್ಕೆ ಶಿಬುಯಾ ಮತ್ತು ಶinjuku ನಡುವಿನ ರೈಲುಗಳನ್ನು ಸ್ಥಗಿತಗೊಳಿಸಲಾಗಿದೆ ಎಂದು ಜೆಆರ್ ಈಸ್ಟ್ ತಿಳಿಸಿದೆ.",
+     "backTranslation": "JR East has stated that trains between Shibuya and Shinjuku have been suspended at 7:40 AM today."
+    }
+   ],
+   "testedAt": "2026-12-10T10:23:51.550Z",
+   "error": null
+  },
+  "ks-Arab": {
+   "language": "Kashmiri",
+   "script": "Arab",
+   "interface": "machine-draft",
+   "machineTranslation": "failed-smoke",
+   "humanReview": "none",
+   "checks": {
+    "allItemsReturned": true,
+    "scriptShare": 0.984,
+    "scriptOk": true,
+    "foreignScriptLetters": [
+     "ಧ",
+     "ಿ",
+     "ಕ"
+    ],
+    "numbersOk": true,
+    "negationOk": true,
+    "soFarOk": true,
+    "namesOk": true,
+    "attributionOk": false,
+    "names": [
+     {
+      "name": "Shibuya",
+      "rendered": "شِبویا",
+      "present": true
+     },
+     {
+      "name": "Shinjuku",
+      "rendered": "شِنٛجُکو",
+      "present": true
+     },
+     {
+      "name": "JR East",
+      "rendered": "جٛی آر ایسٹ",
+      "present": true
+     }
+    ]
+   },
+   "samples": [
+    {
+     "id": "a",
+     "source": "Fire officials say 8 fire tenders were sent to the spot.",
+     "translation": "فَایر عِಧಿಕارِیَن سٲیی زِ ۸ فَایر تِندَر ٲسۍ جایِہ پؠٹھ مۄکٔلٲونہٕ آمتۍ۔",
+     "backTranslation": "Fire emergency services along with 8 fire tenders were brought to the spot."
+    },
+    {
+     "id": "b",
+     "source": "No casualties have been reported so far.",
+     "translation": "تِہنٛد کُنٛہہ تہٕ جانہٕ زِیٚان چُھ نہٕ اَز تام رِپوٚرٛٹ گومُت۔",
+     "backTranslation": "Any loss of life has not been reported till now."
+    },
+    {
+     "id": "c",
+     "source": "Trains between Shibuya and Shinjuku were suspended at 7:40 this morning, JR East said.",
+     "translation": "جٛی آر ایسٹَن ووٚن زِ شِبویا تہٕ شِنٛجُکو مَنٛز ٹرٛینٕہ ٲسۍ اَز صُبح کِس 7:40 بَجؠ بَند کَرنہٕ آمتۍ۔",
+     "backTranslation": "JR Station said that the trains in Shibuya and Shinjuku were closed today from 7:40 in the morning."
+    }
+   ],
+   "testedAt": "2026-12-10T10:24:13.010Z",
+   "error": null
+  }
+ }
+}

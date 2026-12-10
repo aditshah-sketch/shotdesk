@@ -1,0 +1,184 @@
+{
+  "ta": {
+    "model": "gemini-3.5-flash-lite",
+    "recordedAt": "2026-12-10T10:14:14.777Z",
+    "items": {
+      "Un incendio en una subestación eléctrica obligó esta mañana a suspender los trenes de la línea Yamanote cerca de la estación de Shibuya, en Tokio.": {
+        "id": "subtitle:sen_65c613ead78340c0",
+        "text": "டோக்கியோவில் உள்ள ஷிபுயா நிலையத்திற்கு அருகில் உள்ள ஒரு மின்சார துணை நிலையத்தில் ஏற்பட்ட தீ விபத்து காரணமாக, இன்று காலை யமனோதே வழித்தடத்தின் தொடருந்துகளை நிறுத்துமாறு கட்டாயப்படுத்தியது.",
+        "names": [
+          {
+            "original": "Shibuya",
+            "rendered": "ஷிபுயா"
+          },
+          {
+            "original": "estación de Shibuya",
+            "rendered": "ஷிபுயா நிலையம்"
+          },
+          {
+            "original": "Tokio",
+            "rendered": "டோக்கியோ"
+          },
+          {
+            "original": "Yamanote",
+            "rendered": "யமனோதே"
+          }
+        ],
+        "negationMarker": null,
+        "qualifierMarkers": [],
+        "attributionMarker": null,
+        "backTranslation": null
+      },
+      "Según JR East, 12 trenes quedaron detenidos y unos 40.000 pasajeros se vieron afectados.": {
+        "id": "subtitle:sen_1edc43e7a58e4d11",
+        "text": "JR East நிறுவனத்தின்படி, 12 தொடருந்துகள் நிறுத்தப்பட்டன மற்றும் சுமார் 40.000 பயணிகள் பாதிக்கப்பட்டுள்ளனர்.",
+        "names": [
+          {
+            "original": "JR East",
+            "rendered": "JR East"
+          }
+        ],
+        "negationMarker": null,
+        "qualifierMarkers": [],
+        "attributionMarker": "JR East",
+        "backTranslation": "According to JR East company, 12 trains were stopped and about 40,000 passengers are affected."
+      },
+      "Hasta el momento no se han reportado heridos.": {
+        "id": "subtitle:sen_eb56ddcbbf8f4691",
+        "text": "இதுவரை காயங்கள் எதுவும் தெரிவிக்கப்படவில்லை.",
+        "names": [],
+        "negationMarker": "எதுவும் தெரிவிக்கப்படவில்லை",
+        "qualifierMarkers": [],
+        "attributionMarker": null,
+        "backTranslation": "No injuries have been reported so far."
+      },
+      "Allí, los bomberos trabajan para controlar el fuego.": {
+        "id": "subtitle:sen_4aa113cf7ae541c4",
+        "text": "அங்கு, தீயை கட்டுப்படுத்த தீயணைப்பு வீரர்கள் முயன்று வருகின்றனர்.",
+        "names": [],
+        "negationMarker": null,
+        "qualifierMarkers": [],
+        "attributionMarker": null,
+        "backTranslation": null
+      },
+      "File image: FIXTURE Shibuya Station Hachiko entrance, Shibuya Station, Tokyo (2021)": {
+        "id": "caption:sen_4aa113cf7ae541c4",
+        "text": "காப்பகப் படம்: FIXTURE Shibuya Station Hachiko entrance, Shibuya Station, Tokyo (2021)",
+        "names": [],
+        "negationMarker": null,
+        "qualifierMarkers": [],
+        "attributionMarker": null,
+        "backTranslation": "Archive image: FIXTURE Shibuya Station Hachiko entrance, Shibuya Station, Tokyo (2021)"
+      },
+      "FILE IMAGE": {
+        "id": "label:sen_4aa113cf7ae541c4",
+        "text": "காப்பகப் படம்",
+        "names": [],
+        "negationMarker": null,
+        "qualifierMarkers": [],
+        "attributionMarker": null,
+        "backTranslation": null
+      },
+      "File image: FIXTURE Two fire engines parked in Shibuya, Shibuya Station, Tokyo (2019)": {
+        "id": "caption:sen_1edc43e7a58e4d11",
+        "text": "காப்பகப் படம்: FIXTURE Two fire engines parked in Shibuya, Shibuya Station, Tokyo (2019)",
+        "names": [],
+        "negationMarker": null,
+        "qualifierMarkers": [],
+        "attributionMarker": null,
+        "backTranslation": "Archive image: FIXTURE Two fire engines parked in Shibuya, Shibuya Station, Tokyo (2019)"
+      }
+    }
+  },
+  "ur": {
+    "model": "gemini-3.5-flash-lite",
+    "recordedAt": "2026-12-10T10:14:23.590Z",
+    "items": {
+      "Un incendio en una subestación eléctrica obligó esta mañana a suspender los trenes de la línea Yamanote cerca de la estación de Shibuya, en Tokio.": {
+        "id": "subtitle:sen_65c613ead78340c0",
+        "text": "ٹوکیو میں شیبویا اسٹیشن کے قریب ایک بجلی کے سب اسٹیشن میں آگ لگنے سے آج صبح یامانوٹ لائن کی ٹرینیں معطل کرنے پر مجبور ہونا پڑا۔",
+        "names": [
+          {
+            "original": "Shibuya",
+            "rendered": "شیبویا"
+          },
+          {
+            "original": "estación de Shibuya",
+            "rendered": "شیبویا اسٹیشن"
+          },
+          {
+            "original": "Tokio",
+            "rendered": "ٹوکیو"
+          },
+          {
+            "original": "Yamanote",
+            "rendered": "یامانوٹ"
+          }
+        ],
+        "negationMarker": null,
+        "qualifierMarkers": [],
+        "attributionMarker": null,
+        "backTranslation": null
+      },
+      "Según JR East, 12 trenes quedaron detenidos y unos 40.000 pasajeros se vieron afectados.": {
+        "id": "subtitle:sen_1edc43e7a58e4d11",
+        "text": "جے آر ایسٹ کے مطابق، 12 ٹرینیں رک گئیں اور تقریباً 40,000 مسافر متاثر ہوئے۔",
+        "names": [
+          {
+            "original": "JR East",
+            "rendered": "جے آر ایسٹ"
+          }
+        ],
+        "negationMarker": null,
+        "qualifierMarkers": [],
+        "attributionMarker": "جے آر ایسٹ",
+        "backTranslation": "According to JR East, 12 trains stopped and approximately 40,000 passengers were affected."
+      },
+      "Hasta el momento no se han reportado heridos.": {
+        "id": "subtitle:sen_eb56ddcbbf8f4691",
+        "text": "ابھی تک کسی جانی نقصان کی اطلاع نہیں ملی ہے۔",
+        "names": [],
+        "negationMarker": "نہیں ملی ہے",
+        "qualifierMarkers": [],
+        "attributionMarker": null,
+        "backTranslation": "No casualties have been reported yet."
+      },
+      "Allí, los bomberos trabajan para controlar el fuego.": {
+        "id": "subtitle:sen_4aa113cf7ae541c4",
+        "text": "وہاں، فائر فائٹرز آگ پر قابو پانے کے لیے کام کر رہے ہیں۔",
+        "names": [],
+        "negationMarker": null,
+        "qualifierMarkers": [],
+        "attributionMarker": null,
+        "backTranslation": null
+      },
+      "File image: FIXTURE Shibuya Station Hachiko entrance, Shibuya Station, Tokyo (2021)": {
+        "id": "caption:sen_4aa113cf7ae541c4",
+        "text": "فائل تصویر: فکسچر شیبویا اسٹیشن ہاچیکو کا داخلی راستہ، شیبویا اسٹیشن، ٹوکیو (2021)",
+        "names": [],
+        "negationMarker": null,
+        "qualifierMarkers": [],
+        "attributionMarker": null,
+        "backTranslation": "File photo: Fixture Shibuya Station Hachiko entrance, Shibuya Station, Tokyo (2021)"
+      },
+      "FILE IMAGE": {
+        "id": "label:sen_4aa113cf7ae541c4",
+        "text": "فائل تصویر",
+        "names": [],
+        "negationMarker": null,
+        "qualifierMarkers": [],
+        "attributionMarker": null,
+        "backTranslation": null
+      },
+      "File image: FIXTURE Two fire engines parked in Shibuya, Shibuya Station, Tokyo (2019)": {
+        "id": "caption:sen_1edc43e7a58e4d11",
+        "text": "فائل تصویر: فکسچر شیبویا میں کھڑی دو فائر انجن گاڑیاں، شیبویا اسٹیشن، ٹوکیو (2019)",
+        "names": [],
+        "negationMarker": null,
+        "qualifierMarkers": [],
+        "attributionMarker": null,
+        "backTranslation": "File photo: Two fire engines parked at fixture Shibuya, Shibuya Station, Tokyo (2019)"
+      }
+    }
+  }
+}
