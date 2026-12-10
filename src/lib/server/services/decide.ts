@@ -88,7 +88,8 @@ export function decideStory(storyId: string, onlySentenceIds?: string[]): Pairin
       }
       // Proposal for the sentence
       const existingChoice = list<ShotChoice>("shot_choices", { story_id: storyId }).find((c) => c.data.sentenceId === s.id);
-      const usable = keep.filter((d) => d.verdict !== "ineligible" && (rightsMap.get(d.assetId)?.label === "green" || rightsMap.get(d.assetId)?.label === "blue"));
+      // Only fully eligible pairings are proposed automatically; "review" ones stay as alternatives for the editor.
+      const usable = keep.filter((d) => d.verdict === "eligible" && (rightsMap.get(d.assetId)?.label === "green" || rightsMap.get(d.assetId)?.label === "blue"));
       // Prefer a visual not already proposed for an earlier line (variety), else the best one.
       const best = usable.find((d) => !used.has(d.assetId) && d.verdict === usable[0]?.verdict) ?? usable[0] ?? null;
       if (best) used.add(best.assetId);

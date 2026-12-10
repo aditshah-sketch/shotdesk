@@ -6,7 +6,9 @@ export const config = {
   scrapingbee: () => ({ apiKey: process.env.SCRAPINGBEE_API_KEY ?? "", maxSearches: Math.max(0, Math.min(10, Number(process.env.SCRAPINGBEE_MAX_SEARCHES_PER_RUN ?? 3) || 3)) }),
   newsroom: () => process.env.NEWSROOM_NAME || "ShotDesk Demo Newsroom",
   editorPassword: () => process.env.EDITOR_PASSWORD ?? "",
-  isHostedProduction: () => process.env.NODE_ENV === "production" && !!process.env.VERCEL,
+  // Any production build behind a public host counts as hosted; there the editor
+  // routes stay closed until a password is set (no development bypass).
+  isHostedProduction: () => process.env.NODE_ENV === "production" && (!!process.env.VERCEL || process.env.SHOTDESK_HOSTED === "1"),
 };
 
 export function capabilitySummary() {

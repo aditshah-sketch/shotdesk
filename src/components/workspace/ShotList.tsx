@@ -9,7 +9,6 @@ import { api, type T } from "@/lib/client/t";
 import { Badge, Button, Card, DIM_TONE, inputCls, RIGHTS_ICON, RIGHTS_TONE, VERDICT_TONE } from "../ui";
 import type { Act, V } from "./Workspace";
 
-type P = V["pairings"][number];
 const DIMS = ["subject", "location", "event", "date", "action", "attribution", "clarity", "role"] as const;
 
 export function RightsBadge({ r, t }: { r: RightsDecision | undefined; t?: T }) {

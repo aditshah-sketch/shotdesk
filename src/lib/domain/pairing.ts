@@ -177,7 +177,7 @@ export function evaluatePairing(p: PairingInput): PairingDecision {
   const place = incident?.location.name ?? null;
   const requiredLabel = !needsCurrent ? "FILE IMAGE" : null;
   const caption = !needsCurrent
-    ? `File image: ${cleanTitle(asset.title)}${place && !cleanTitle(asset.title).toLowerCase().includes(place.toLowerCase()) ? `, ${place}` : ""}${asset.captureAt.value ? ` (${asset.captureAt.value.slice(0, 4)})` : asset.postedAt.value ? ` (${asset.postedAt.value.slice(0, 4)})` : ""}`
+    ? `File image: ${cleanTitle(asset.title)}${place && dims.location.state === "supported" && !cleanTitle(asset.title).toLowerCase().includes(place.toLowerCase()) ? `, ${place}` : ""}${asset.captureAt.value ? ` (${asset.captureAt.value.slice(0, 4)})` : asset.postedAt.value ? ` (${asset.postedAt.value.slice(0, 4)})` : ""}`
     : `${asset.description ?? cleanTitle(asset.title)}${asset.captureAt.value ? `, ${describeTime(asset.captureAt)}` : ""}`;
   const narrowerCaption =
     verdict === "ineligible" && asset.lane === "context" && dims.location.state === "supported"

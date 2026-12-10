@@ -9,3 +9,6 @@ playwright-report
 next-env.d.ts
 .claude/
 *.log
+src/lib/i18n/messages/.*.lock
+test-results/
+playwright-report/

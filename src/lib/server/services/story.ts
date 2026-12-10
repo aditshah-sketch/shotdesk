@@ -3,7 +3,7 @@ import { audit, get, insert, list, newId, tx, update } from "../db";
 import { analyzeScript, resolveIncidentTime, type Analysis } from "./analyze";
 import { alignSentences, affectedSentenceIds, type SentenceChange } from "@/lib/domain/revisions";
 import { TAXONOMY_VERSION, isValidPair } from "@/lib/domain/taxonomy";
-import { resolveRelative } from "@/lib/domain/time";
+import { resolveRelative, refineWithClockTime } from "@/lib/domain/time";
 import type { Claim, Incident, PairingDecision, Sentence, TaxonomyAssignment } from "@/lib/domain/types";
 import { claims as listClaims, currentRevision, getStory, incidents as listIncidents, type ApprovalData, type RevisionData, type StoryData, type TranslatedItemData } from "./store";
 import { reevaluateSentences } from "./decide";
@@ -61,7 +61,8 @@ function persistAnalysis(storyId: string, revId: string, referenceTime: string, 
   for (const inc of analysis.incidents) {
     const id = newId("inc");
     refToId.set(inc.ref, id);
-    const eventTime = resolveIncidentTime(inc, referenceTime);
+    const lead = analysis.sentences.find((x) => x.clauses.some((c) => c.incidentRef === inc.ref))?.text;
+    const eventTime = resolveIncidentTime(inc, referenceTime, lead);
     const incident: Incident = {
       id,
       storyId,
@@ -259,7 +260,8 @@ export function updateIncidentLocation(storyId: string, incidentId: string, patc
   const story = getStory(storyId)!;
   const location = { ...inc.data.location, name: patch.name, country: patch.country, timezone: patch.timezone, ambiguous: !patch.timezone, ambiguityNote: patch.timezone ? null : inc.data.location.ambiguityNote };
   const term = (inc.data.eventTime.basis.match(/“([a-z ]+)”/)?.[1] ?? "today").replace(/ /g, "-");
-  const eventTime = resolveRelative(term as never, story.data.referenceTime, patch.timezone);
+  const lead = currentRevision(storyId).data.sentences[0]?.text ?? "";
+  const eventTime = refineWithClockTime(resolveRelative(term as never, story.data.referenceTime, patch.timezone), lead);
   update<Incident>("incidents", incidentId, { ...inc.data, location, eventTime, asOf: new Date().toISOString() });
   audit(storyId, "incident.location", { incidentId, editor, ...patch });
 }

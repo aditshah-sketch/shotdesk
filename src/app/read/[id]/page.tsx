@@ -14,15 +14,19 @@ function fmtEventDate(t: TimeValue, tag: string): string | null {
   if (!t.value) return null;
   const d = t.value.slice(0, 10);
   try {
-    const base = new Date(`${d}T12:00:00Z`);
-    return new Intl.DateTimeFormat(tag, { dateStyle: "long", timeZone: "UTC" }).format(base);
+    // The value is already local wall-clock time at the scene: format it as-is (UTC as a neutral carrier).
+    const hm = /T(\d{2}):(\d{2})/.exec(t.value);
+    const base = new Date(`${d}T${hm ? `${hm[1]}:${hm[2]}` : "12:00"}:00Z`);
+    const opts: Intl.DateTimeFormatOptions = hm ? { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" } : { dateStyle: "long", timeZone: "UTC" };
+    return `${t.precision === "hour" ? "≈ " : ""}${new Intl.DateTimeFormat(tag, opts).format(base)}`;
   } catch {
     return d;
   }
 }
 function fmtInstant(iso: string, tag: string, tz: string | null) {
   try {
-    return new Intl.DateTimeFormat(tag, { dateStyle: "medium", timeStyle: "short", timeZone: tz ?? "UTC", timeZoneName: "short" }).format(new Date(iso));
+    // dateStyle/timeStyle cannot be combined with timeZoneName; spell the fields out.
+    return new Intl.DateTimeFormat(tag, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: tz ?? "UTC", timeZoneName: "short" }).format(new Date(iso));
   } catch {
     return iso;
   }
@@ -47,12 +51,14 @@ export default async function Reader(props: PageProps<"/read/[id]">) {
   const inc = incidentFor(id);
   const rev = currentRevision(id);
   const mt = machineTranslationUsable(tag);
-  const families = countIndependentFamilies(v.evidence.map((e) => e.sourceFamily));
+  const families = countIndependentFamilies(v.evidence.filter((e) => e.kind === "article" || e.kind === "official").map((e) => e.sourceFamily));
   const items = ed?.items ?? [];
   const byKey = new Map(items.map((i) => [i.source?.id ?? "", i]));
-  const usable = ed && !["unavailable"].includes(ed.edition.status);
   const status = ed?.edition.status ?? null;
   const rtlNote = dir === "rtl";
+  // Interface labels that fell back to English must render as English (LTR),
+  // even inside a right-to-left article.
+  const L = ui.uiTag !== tag ? ({ lang: "en", dir: "ltr" } as const) : ({} as const);
 
   // Visuals: chosen shots that are cleared (green/blue) and not ineligible. Social = link only.
   const shots = shotChoices(id)
@@ -82,6 +88,11 @@ export default async function Reader(props: PageProps<"/read/[id]">) {
           FIXTURE — fictional demo incident. Translations shown are recorded machine output.
         </p>
       ) : null}
+      {ui.status === "machine-draft" ? (
+        <p className="mt-3 rounded-md bg-grey-bg px-3 py-2 text-[13px] text-grey-fg" lang={tag} dir={dir}>
+          {t("lang.uiDraft")}
+        </p>
+      ) : null}
       {ui.status === "missing" && tag !== "en" ? (
         <p className="mt-3 rounded-md bg-grey-bg px-3 py-2 text-[13px] text-grey-fg" lang="en">
           {t("lang.uiMissing", { lang: languageLabel(tag) })}
@@ -104,23 +115,25 @@ export default async function Reader(props: PageProps<"/read/[id]">) {
           <>
             {status && !showOriginal && !isEnglishOrSame ? (
               <p className="mb-4" role="note">
-                <Badge tone={statusTone}>{t(`reader.status.${status}` as never, { name: ed?.edition.reviewedBy ?? "" })}</Badge>
-                {status !== "reviewed" && status !== "human-authored" ? <span className="mt-1 block text-[12.5px] text-ink-3">{t("reader.machineDisclosure")}</span> : null}
+                <Badge tone={statusTone}><span {...L}>{t(`reader.status.${status}` as never, { name: ed?.edition.reviewedBy ?? "" })}</span></Badge>
+                {status !== "reviewed" && status !== "human-authored" ? <span {...L} className="mt-1 block text-[12.5px] text-ink-3">{t("reader.machineDisclosure")}</span> : null}
               </p>
             ) : null}
             <h1 className="font-serif text-[28px] font-bold leading-snug">{headline ?? story.data.title}</h1>
 
             <section className="mt-5 rounded-lg border border-rule bg-surface p-4" aria-labelledby="ww">
-              <h2 id="ww" className="text-[13px] font-semibold text-ink-3">
+              <h2 {...L} id="ww" className="text-[13px] font-semibold text-ink-3">
                 {t("reader.whereWhen")}
               </h2>
               <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[15px]">
-                <dt className="text-ink-3">{t("reader.where")}</dt>
+                <dt {...L} className="text-ink-3">{t("reader.where")}</dt>
                 <dd>
                   {inc?.location.name ? (
                     <>
-                      <bdi>{inc.location.name}</bdi>
-                      {inc.location.country ? <>, <bdi>{inc.location.country}</bdi></> : null}
+                      <bdi dir="ltr">
+                        {inc.location.name}
+                        {inc.location.country ? `, ${inc.location.country}` : ""}
+                      </bdi>
                       {inc.location.localNames[0] ? (
                         <span className="text-ink-3">
                           {" "}
@@ -132,13 +145,13 @@ export default async function Reader(props: PageProps<"/read/[id]">) {
                     t("reader.placeUnknown")
                   )}
                 </dd>
-                <dt className="text-ink-3">{t("reader.when")}</dt>
+                <dt {...L} className="text-ink-3">{t("reader.when")}</dt>
                 <dd>
                   {inc && fmtEventDate(inc.eventTime, tag) ? (
                     <>
-                      {fmtEventDate(inc.eventTime, tag)}
+                      <bdi>{fmtEventDate(inc.eventTime, tag)}</bdi>
                       {inc.eventTime.partOfDay ? <span className="text-ink-3"> · {inc.eventTime.partOfDay}</span> : null}
-                      <span className="block text-[12.5px] text-ink-3">
+                      <span {...L} className="block text-[12.5px] text-ink-3">
                         {t("reader.localTime", { tz: inc.location.timezone ?? "?" })} — {t("reader.yourTime")}
                       </span>
                     </>
@@ -147,13 +160,13 @@ export default async function Reader(props: PageProps<"/read/[id]">) {
                   )}
                 </dd>
               </dl>
-              <p className="mt-2 text-[12.5px] text-ink-3">
-                {t("reader.updated", { time: fmtInstant(inc?.asOf ?? rev.data.createdAt, tag, inc?.location.timezone ?? null) })} · {t("reader.sourceCount", { n: families })}
+              <p {...L} className="mt-2 text-[12.5px] text-ink-3">
+                {t("reader.updated", { time: "\u2068" + fmtInstant(inc?.asOf ?? rev.data.createdAt, tag, inc?.location.timezone ?? null) + "\u2069" })} · {t("reader.sourceCount", { n: families })}
               </p>
             </section>
 
             <section className="mt-6" aria-labelledby="rep">
-              <h2 id="rep" className="text-[13px] font-semibold text-ink-3">
+              <h2 {...L} id="rep" className="text-[13px] font-semibold text-ink-3">
                 {t("reader.reported")}
               </h2>
               <ol className="mt-2 space-y-3">
@@ -169,7 +182,7 @@ export default async function Reader(props: PageProps<"/read/[id]">) {
                     {item?.stale ? <Badge tone="red">{t("reader.status.stale")}</Badge> : null}
                     {item && item.checks.some((x) => x.ok === false) ? <Badge tone="red">{t("reader.status.machine-draft")}</Badge> : null}
                     <details className="mt-2">
-                      <summary className="cursor-pointer text-[13px] text-accent">{t("reader.inspect")}</summary>
+                      <summary className="cursor-pointer text-[13px] text-accent"><span {...L}>{t("reader.inspect")}</span></summary>
                       <div className="mt-2 space-y-2 text-[13px]" dir="ltr">
                         <p>
                           <span className="text-ink-3">{t("reader.originalText")}: </span>
@@ -182,8 +195,8 @@ export default async function Reader(props: PageProps<"/read/[id]">) {
                         </p>
                         {item ? (
                           <ul className="space-y-0.5">
-                            {item.checks.map((ck) => (
-                              <li key={ck.id}>
+                            {item.checks.map((ck, ci) => (
+                              <li key={`${ck.id}-${ci}`}>
                                 {ck.ok === false ? "✕" : ck.ok ? "✓" : "–"} {ck.id}: {ck.detail}
                               </li>
                             ))}
@@ -207,7 +220,7 @@ export default async function Reader(props: PageProps<"/read/[id]">) {
             </section>
 
             <section className="mt-6" aria-labelledby="vis">
-              <h2 id="vis" className="text-[13px] font-semibold text-ink-3">
+              <h2 {...L} id="vis" className="text-[13px] font-semibold text-ink-3">
                 {t("reader.visuals")}
               </h2>
               {!shots.length ? <p className="mt-2 text-ink-3">{t("reader.noVisuals")}</p> : null}
@@ -256,7 +269,7 @@ export default async function Reader(props: PageProps<"/read/[id]">) {
             </section>
           </>
         )}
-        <p className="mt-8 text-[12.5px] text-ink-3">{t("reader.disclaimer")}</p>
+        <p {...L} className="mt-8 text-[12.5px] text-ink-3">{t("reader.disclaimer")}</p>
         {rtlNote ? <span className="sr-only">right-to-left</span> : null}
       </article>
     </div>

@@ -190,7 +190,7 @@ export function dateOf(t: TimeValue | null | undefined): string | null {
 /** Convert a time value to the calendar date in another timezone where that is meaningful. */
 export function dateIn(t: TimeValue | null | undefined, tz: string | null): string | null {
   if (!t?.value || !tz) return dateOf(t);
-  if (t.precision === "minute" && t.tz && isValidTimeZone(t.tz) && isValidTimeZone(tz)) {
+  if ((t.precision === "minute" || t.precision === "hour") && t.tz && isValidTimeZone(t.tz) && isValidTimeZone(tz)) {
     // Interpret the wall-clock value in its own tz, then project.
     const iso = wallClockToInstant(t.value, t.tz);
     if (iso) return localParts(iso, tz).date;
@@ -230,5 +230,39 @@ export function describeTime(t: TimeValue | null | undefined): string {
   const tz = t.tz ? ` (${t.tz})` : " (timezone unknown)";
   if (t.precision === "part-of-day") return `${t.value} ${t.partOfDay ?? ""}${tz}`.replace(/\s+/g, " ");
   if (t.precision === "minute") return `${t.value.replace("T", " ")}${tz}`;
+  if (t.precision === "hour") return `about ${t.value.replace("T", " ")}${tz}`;
   return `${t.value}${t.precision === "day" ? "" : ` (${t.precision} precision)`}${t.tz ? tz : ""}`;
+}
+
+/**
+ * Sharpen a day / part-of-day event time with a clock time stated in the
+ * lead sentence ("shortly before 1 p.m.", "at 12:50", "13:05"). The clock
+ * time is read as local time at the incident. Approximate wording keeps
+ * hour precision; an exact time keeps minute precision.
+ */
+export function refineWithClockTime(t: TimeValue, lead: string): TimeValue {
+  if (!t.value || !t.tz || !["day", "part-of-day"].includes(t.precision)) return t;
+  const m = /\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)(?=\W|$)|\b([01]?\d|2[0-3]):([0-5]\d)\b/i.exec(lead);
+  if (!m) return t;
+  let h: number;
+  let min: number | null;
+  if (m[3]) {
+    h = +m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0);
+    min = m[2] ? +m[2] : null;
+  } else {
+    h = +m[4];
+    min = +m[5];
+  }
+  if (h > 23 || (min != null && min > 59)) return t;
+  const approx = /\b(shortly|about|around|approximately|roughly|nearly|before|after|just)\b[^.]{0,12}$/i.test(lead.slice(0, m.index));
+  const hh = String(h).padStart(2, "0");
+  const mm = String(min ?? 0).padStart(2, "0");
+  const exact = min != null && !approx;
+  return {
+    ...t,
+    value: `${t.value.slice(0, 10)}T${hh}:${mm}`,
+    precision: exact ? "minute" : "hour",
+    partOfDay: null,
+    basis: `${t.basis}; clock time “${m[0].trim()}”${approx ? " (approximate)" : ""} in the lead sentence, read as local time in ${t.tz}`,
+  };
 }

@@ -60,13 +60,23 @@ export function checkTranslation(src: SourceFacts, translated: string, report: T
   if (src.names.length) {
     const mapped = new Map((report.names ?? []).map((n) => [n.original, n.rendered]));
     const problems: string[] = [];
+    const inflected: string[] = [];
     for (const n of src.names) {
       const r = mapped.get(n);
       if (translated.includes(n)) continue; // kept in original script
       if (!r) problems.push(`${n}: no rendering reported`);
-      else if (!translated.includes(r)) problems.push(`${n} → “${r}” not found in text`);
+      else if (!translated.includes(r)) {
+        // Inflecting languages add case endings (சியோல் → சியோலில், "in Seoul").
+        // Accept the rendering's stem: all but its last few code points.
+        const cps = [...r];
+        const minKeep = Math.max(2, Math.ceil(cps.length * 0.6));
+        let found = false;
+        for (let k = cps.length - 1; k >= minKeep && !found; k--) found = translated.includes(cps.slice(0, k).join(""));
+        if (found) inflected.push(r);
+        else problems.push(`${n} → “${r}” not found in text`);
+      }
     }
-    out.push({ id: "names", ok: problems.length === 0, detail: problems.length ? problems.join("; ") : `Names preserved: ${src.names.join(", ")}` });
+    out.push({ id: "names", ok: problems.length === 0, detail: problems.length ? problems.join("; ") : `Names preserved: ${src.names.join(", ")}${inflected.length ? ` (inflected forms of ${inflected.join(", ")})` : ""}` });
   }
 
   // Negation: source negated ⇒ a negation marker must be present, and it must actually occur in the text.
@@ -77,8 +87,15 @@ export function checkTranslation(src: SourceFacts, translated: string, report: T
     const backOk = report.backTranslation ? NEGATION_EN.test(report.backTranslation) : null;
     out.push({
       id: "negation",
-      ok: ok && backOk !== false,
-      detail: !ok ? "Source is negated (e.g. “no … reported”) but no negation was found in the translation." : backOk === false ? "Back-translation lost the negation." : `Negation present (“${marker ?? "lexical match"}”).`,
+      // Found only through the independent back-translation → not a pass: a person must confirm.
+      ok: ok ? backOk !== false : backOk === true ? null : false,
+      detail: !ok
+        ? backOk === true
+          ? "Negation not found by the word check, but the independent back-translation keeps it — a fluent reviewer must confirm."
+          : "Source is negated (e.g. “no … reported”) but no negation was found in the translation."
+        : backOk === false
+          ? "Back-translation lost the negation."
+          : `Negation present (“${marker ?? "lexical match"}”).`,
     });
   } else if (hasNegation(translated) && !report.negationMarker) {
     out.push({ id: "negation", ok: null, detail: "Translation contains a possible negation the source does not have — check wording." });
@@ -93,14 +110,21 @@ export function checkTranslation(src: SourceFacts, translated: string, report: T
     const back = report.backTranslation && pattern ? pattern.test(report.backTranslation) : null;
     out.push({
       id: "qualifiers",
-      ok: present && back !== false ? true : present ? null : false,
-      detail: present ? `Qualifier “${q}” kept${reported ? ` as “${reported.marker}”` : ""}${back === false ? " (back-translation dropped it — needs review)" : ""}.` : `Qualifier “${q}” missing: the translation may state as final what the source says is provisional.`,
+      ok: present && back !== false ? true : present || back === true ? null : false,
+      detail: present
+        ? `Qualifier “${q}” kept${reported ? ` as “${reported.marker}”` : ""}${back === false ? " (back-translation dropped it — needs review)" : ""}.`
+        : back === true
+          ? `Qualifier “${q}” not found by the word check, but the back-translation keeps it — a fluent reviewer must confirm.`
+          : `Qualifier “${q}” missing: the translation may state as final what the source says is provisional.`,
     });
   }
 
   if (src.attribution) {
     const m = report.attributionMarker;
-    out.push({ id: "attribution", ok: !!m && translated.includes(m), detail: m && translated.includes(m) ? `Attribution kept (“${m}”).` : `Attribution to “${src.attribution}” not found — a statement must not become an established fact.` });
+    const nameKept = translated.includes(src.attribution);
+    if (m) out.push({ id: "attribution", ok: translated.includes(m), detail: translated.includes(m) ? `Attribution kept (“${m}”).` : `Attribution to “${src.attribution}” not found — a statement must not become an established fact.` });
+    else if (nameKept) out.push({ id: "attribution", ok: true, detail: `Source name “${src.attribution}” kept; a fluent reviewer confirms it is still worded as a statement.` });
+    else out.push({ id: "attribution", ok: null, detail: `No attribution marker was reported for “${src.attribution}”. A fluent reviewer must confirm the statement is still attributed.` });
   }
   return out;
 }

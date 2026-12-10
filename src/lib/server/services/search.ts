@@ -151,26 +151,54 @@ async function runSearch(storyId: string, runId: string) {
     setStage(runId, "Searching Wikimedia Commons");
     for (const q of iq.slice(0, 1)) await commonsQuery(q.q, q.lang, "incident");
     // ── Context lane: Commons + Openverse for the exact place/object ────────
-    for (const q of cq) await commonsQuery(q.q, q.lang, "context");
+    // Archive search is literal: a precise query ("… main gate") often has no
+    // files. When it answers zero, retry with broader wording (each attempt is
+    // recorded as its own provider row, so the editor sees what was tried).
+    const placeTerms = [inc.location.name, inc.location.admin, ...inc.location.localNames].filter((x): x is string => !!x && x.trim().length > 1);
+    const tried = new Set<string>();
+    for (const q of cq) {
+      tried.add(q.q.toLowerCase());
+      let n = await commonsQuery(q.q, q.lang, "context");
+      for (const b of broaden(q.q, q.subject, placeTerms)) {
+        if (n !== 0) break;
+        if (tried.has(b.toLowerCase())) continue;
+        tried.add(b.toLowerCase());
+        n = await commonsQuery(b, q.lang, "context");
+      }
+    }
     for (const q of cq.slice(0, 1)) {
       if (!live) break;
-      const r = await timed(() => searchOpenverse(q.q, 5));
-      if (r.ok) {
-        record(runId, storyId, { provider: "openverse", lane: "context", query: q.q, language: q.lang, state: r.value.length ? "ok" : "zero-results", resultCount: r.value.length, error: null, elapsedMs: r.ms });
-        r.value.forEach((item) => ovItems.push({ item, incidentId: inc.id, q: q.q }));
-      } else record(runId, storyId, { provider: "openverse", lane: "context", query: q.q, language: q.lang, state: r.error.name === "TimeoutError" ? "timeout" : "error", resultCount: 0, error: r.error.message, elapsedMs: r.ms });
+      let n = await openverseQuery(q.q, q.lang);
+      for (const b of broaden(q.q, q.subject, placeTerms)) {
+        if (n !== 0) break;
+        n = await openverseQuery(b, q.lang);
+      }
     }
 
-    async function commonsQuery(q: string, lang: string, lane: Lane) {
+    async function openverseQuery(q: string, lang: string): Promise<number | null> {
+      const r = await timed(() => searchOpenverse(q, 5));
+      if (r.ok) {
+        record(runId, storyId, { provider: "openverse", lane: "context", query: q, language: lang, state: r.value.length ? "ok" : "zero-results", resultCount: r.value.length, error: null, elapsedMs: r.ms });
+        r.value.forEach((item) => ovItems.push({ item, incidentId: inc.id, q }));
+        return r.value.length;
+      }
+      record(runId, storyId, { provider: "openverse", lane: "context", query: q, language: lang, state: r.error.name === "TimeoutError" ? "timeout" : "error", resultCount: 0, error: r.error.message, elapsedMs: r.ms });
+      return null;
+    }
+
+    async function commonsQuery(q: string, lang: string, lane: Lane): Promise<number | null> {
       if (!live) {
         record(runId, storyId, { provider: "wikimedia-commons", lane, query: q, language: lang, state: "unavailable", resultCount: 0, error: "Live providers disabled", elapsedMs: 0 });
-        return;
+        return null;
       }
       const r = await timed(() => searchCommons(q, lane === "context" ? 6 : 4));
       if (r.ok) {
         record(runId, storyId, { provider: "wikimedia-commons", lane, query: q, language: lang, state: r.value.length ? "ok" : "zero-results", resultCount: r.value.length, error: null, elapsedMs: r.ms });
         r.value.forEach((f) => commonsFiles.push({ f, lane, incidentId: inc.id, q }));
-      } else record(runId, storyId, { provider: "wikimedia-commons", lane, query: q, language: lang, state: r.error.name === "TimeoutError" ? "timeout" : "error", resultCount: 0, error: r.error.message, elapsedMs: r.ms });
+        return r.value.length;
+      }
+      record(runId, storyId, { provider: "wikimedia-commons", lane, query: q, language: lang, state: r.error.name === "TimeoutError" ? "timeout" : "error", resultCount: 0, error: r.error.message, elapsedMs: r.ms });
+      return null;
     }
   }
 
@@ -374,4 +402,30 @@ async function runSearch(storyId: string, runId: string) {
   const run = get<SearchRunData>("search_runs", runId)!;
   update<SearchRunData>("search_runs", runId, { ...run.data, state, finishedAt: new Date().toISOString(), stage: "Done", summary, counts }, { status: state });
   audit(storyId, "search.finished", { runId, state, counts });
+}
+
+const PART_WORDS = /\b(main|front|back|side|north|south|east|west|gate|gates|entrance|exit|door|doors|area|scene|outside|near|building|street|road)\b/gi;
+
+/**
+ * Broader versions of a context query, most specific first (max two). A
+ * broadened query must still name the incident's place: dropping the place
+ * returns pictures of somewhere else (another country's parliament, an
+ * unrelated "gate"). Language-neutral: also drops a trailing word.
+ */
+export function broaden(q: string, subject: string | null | undefined, placeTerms: string[] = []): string[] {
+  const out: string[] = [];
+  const fold = (x: string) => x.toLowerCase();
+  const namesPlace = (x: string) => !placeTerms.length || placeTerms.some((p) => fold(x).includes(fold(p)));
+  const withPlace = (x: string) => (namesPlace(x) ? x : `${x} ${placeTerms[0]}`);
+  const add = (x: string | null | undefined) => {
+    const t0 = (x ?? "").replace(/\s+/g, " ").trim();
+    if (!t0) return;
+    const t = withPlace(t0).replace(/\s+/g, " ").trim();
+    if (fold(t) !== fold(q) && !out.some((o) => fold(o) === fold(t))) out.push(t);
+  };
+  add(subject);
+  add(q.replace(PART_WORDS, " "));
+  const words = q.trim().split(/\s+/);
+  if (words.length > 1) add(words.slice(0, -1).join(" "));
+  return out.slice(0, 2);
 }

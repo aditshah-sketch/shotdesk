@@ -1,0 +1,102 @@
+# ShotDesk
+
+ShotDesk finds real visuals you have the rights to use for breaking-news scripts. It also publishes global stories in Indian regional languages.
+
+You paste a script in any language and ShotDesk does the following:
+- works out where and when the incident happened, in the incident's own time zone;
+- searches in the incident's local languages;
+- gives every candidate visual a rights label (Green, Blue, Yellow, Hold, Excluded or Link-only);
+- pairs eligible visuals with the exact script sentence they can support;
+- produces an approved shot list, a JSON manifest, a credit sheet and subtitles in the reader's language and script.
+
+An editor approves every shot. Rights labels are indicative, not legal clearance.
+
+These five values are set independently:
+- incident location
+- script language
+- source-search languages
+- editor interface language
+- reader language and script
+
+So, for example, a Spanish script about a fire in Tokyo is searched in Japanese and English, and read in Tamil or Urdu.
+
+## Three signature interactions
+
+- **Challenge this shot.** Open any proposed shot to see why it fits that sentence. Every element (event, date, place, action, attribution, count, rights) is marked as supported, unknown, contradicted or not required. A count backed by a source quote is never "contradicted" just because the photo shows fewer items.
+- **What changed?** Edit the script and ShotDesk lines up the sentences. Only pairings, approvals and translated items that depended on a changed line become invalid. A stale browser tab cannot export.
+- **The missing shot.** For a sentence with no usable visual, draft a request and generate a single-use private link. You send the link yourself: ShotDesk never contacts anyone. The contributor's mobile page records a scoped permission grant. Their upload is stored privately until an editor accepts it.
+
+## Run it
+
+Requirements: Node 22.5 or later (it uses the built-in `node:sqlite`; tested on Node 24) and npm.
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env.local
+```
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3400.
+
+- **No keys:** the labelled fixture demo still works. Click **Open the labelled fixture demo** on the home page. It is a fictional incident, clearly marked, and makes no live calls.
+- **Live mode:** set `GEMINI_API_KEY` (analysis, vision, translation) and `SCRAPINGBEE_API_KEY` (Google web and news search). Wikimedia Commons and Openverse need no key.
+- **Editor password:** set `EDITOR_PASSWORD` to require sign-in. In a hosted production setup (a production build on Vercel, or with `SHOTDESK_HOSTED=1`), editor routes refuse all access until a password is set. There is no development bypass.
+
+### Environment
+
+| Variable | Purpose |
+|---|---|
+| `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | Script analysis, image reading and translation (server-only). If the primary model is overloaded, ShotDesk retries and then switches to the fallback model. |
+| `SCRAPINGBEE_API_KEY`, `SCRAPINGBEE_MAX_SEARCHES_PER_RUN` | Web and news search, capped per run (default 3) |
+| `EDITOR_PASSWORD`, `SHOTDESK_HOSTED` | Editor sign-in (HMAC-signed cookie); `SHOTDESK_HOSTED=1` marks a public production host |
+| `NEWSROOM_NAME` | Newsroom name shown to contributors and in exports |
+| `SHOTDESK_DATA_DIR` | Location of the SQLite database and private uploads (default `.data`) |
+| `SHOTDESK_DISABLE_LIVE=1` | Turns off every live provider (used by the tests) |
+
+### Single-instance deployment
+
+ShotDesk stores data in a SQLite file and keeps uploads on local disk. Deploy it as a **single long-running Node instance** with a persistent volume:
+
+```bash
+npm run build && SHOTDESK_HOSTED=1 EDITOR_PASSWORD=… SHOTDESK_DATA_DIR=/var/lib/shotdesk npm start
+```
+
+Serverless platforms with ephemeral file systems are not supported unless you swap the store in `src/lib/server/db.ts`.
+
+## Tests
+
+| Command | What it covers |
+|---|---|
+| `npm test` | 48 deterministic unit and fixture-flow tests. Time is frozen and live providers are off. Expected results are written from the spec, not from model output. |
+| `npm run test:e2e` | Playwright browser tests, desktop and mobile: editor, reader Tamil → Urdu RTL, contributor link |
+| `npx vitest run -c vitest.live.config.mts` | Live integration tests (real keys; records fixture translations) |
+| `npm run smoke:live` | Live smoke run across providers |
+| `npm run typecheck`, `npm run lint` | TypeScript and ESLint |
+
+The latest results are listed in [docs/SUBMISSION.md](docs/SUBMISSION.md).
+
+## Layout
+
+```
+src/lib/domain/       Rules with no side effects: rights, pairing, time, text, revisions, translation checks, export gate, languages, taxonomy
+src/lib/server/providers/  Gemini, Wikimedia Commons, Openverse, ScrapingBee, page reader (bounded, validated URLs)
+src/lib/server/       SQLite store, services (analyse, search, decide, editions, contributor, export), HTTP helpers
+src/app/              Pages (intake, story index, workspace, reader, contributor, language coverage) and API routes
+tests/unit, tests/e2e, tests/live
+docs/                 Submission note, walkthrough, language coverage
+```
+
+## Safety rules the code enforces
+
+- Provider keys live only on the server. Logs redact long tokens.
+- Outbound URLs are validated: no private, loopback or link-local hosts. Redirects are rechecked on every hop, and sizes and times are capped.
+- Social posts are stored as **credited text links only**. ShotDesk never fetches, embeds, screenshots, thumbnails or proxies their media.
+- Agency, stock, unknown-owner and explicitly synthetic images are excluded. NC and ND licences are held. Missing credentials never produce an invented authenticity percentage.
+- Fixture and live data are stored separately and labelled. A fixture story cannot run a live search.
+- Contributor uploads are stored in private storage, outside `public/`, and served only to editors with `no-store`. Only a hash of each link token is kept, and each link works once.

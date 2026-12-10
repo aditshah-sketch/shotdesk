@@ -27,8 +27,11 @@ export function splitSentences(text: string): Span[] {
   while ((m = SENTENCE_END.exec(text))) {
     const end = m.index + m[0].length;
     // Don't split on common abbreviations and decimals
-    const before = text.slice(Math.max(0, m.index - 4), m.index + 1);
+    const before = text.slice(Math.max(0, m.index - 6), m.index + 1);
     if (/\b(?:Mr|Mrs|Ms|Dr|St|No|vs|Jr|Sr|Lt|Col|Gen|Rs|approx)\.$/i.test(before) || /\d\.\d/.test(text.slice(m.index - 1, m.index + 2))) continue;
+    // a.m. / p.m. / e.g. / U.S.: an abbreviation followed by a lowercase word continues the sentence
+    const next = text.slice(end).match(/^\s*(\S)/)?.[1] ?? "";
+    if (/(?:\b[ap]\.m|\be\.g|\bi\.e|\b[A-Z]\.[A-Z])\.$/.test(before) && (/\p{Ll}/u.test(next) || /\d/.test(next))) continue;
     pushSpan(start, end);
     start = end;
   }
@@ -118,7 +121,7 @@ export const QUALIFIER_PATTERNS: Array<{ id: string; re: RegExp }> = [
 ];
 
 export const NEGATION_PATTERN =
-  /\bno\b|\bnot\b|\bnone\b|\bnever\b|\bwithout\b|n't\b|\bnobody\b|\bzero\b|कोई\s+(?:\S+\s+)?नहीं|नहीं|न\b|ಯಾವುದೇ|ಇಲ್ಲ|ಆಗಿಲ್ಲ|இல்லை|எதுவும்|படவில்லை|کوئی|نہیں|কোনো|নেই|নি\b|లేదు|ఎటువంటి|ഇല്ല|നിന്നില്ല|नाही|કોઈ|નથી|ਕੋਈ|ਨਹੀਂ|କୌଣସି|ନାହିଁ|কোনো|নাই|なし|ない|ありません|いない|\bningún\b|\bninguna\b|\bno hay\b|\bsin\b/iu;
+  /\bno\b|\bnot\b|\bnone\b|\bnever\b|\bwithout\b|n't\b|\bnobody\b|\bzero\b|कोई\s+(?:\S+\s+)?नहीं|नहीं|न\b|ಯಾವುದೇ|ಇಲ್ಲ|ಆಗಿಲ್ಲ|இல்லை|எதுவும்|படவில்லை|வில்லை|کوئی|نہیں|কোনো|নেই|নি\b|లేదు|ఎటువంటి|ഇല്ല|നിന്നില്ല|नाही|કોઈ|નથી|ਕੋਈ|ਨਹੀਂ|କୌଣସି|ନାହିଁ|কোনো|নাই|なし|ない|ありません|いない|\bningún\b|\bninguna\b|\bno hay\b|\bsin\b/iu;
 
 export const ATTRIBUTION_PATTERN =
   /\b(?:officials?|police|authorities|spokes(?:person|man|woman)|ministry|department|witness(?:es)?|residents?|agency)\b[^.]{0,40}\b(?:say|said|says|told|stated|confirmed|reported)\b|\baccording to\b|\b(?:said|says|told)\b|ने कहा|के अनुसार|ಹೇಳಿದ್ದಾರೆ|ತಿಳಿಸಿದ್ದಾರೆ|தெரிவித்த|கூறின|نے کہا|کے مطابق|によると|と発表|según|dijo|informó/iu;
@@ -141,7 +144,10 @@ export function evidenceDemandingWords(clause: string): Array<{ text: string; ne
     if (m) out.push({ text: m[0], needs });
   };
   push(/\b(?:this (?:morning|afternoon|evening)|today|tonight|last night|yesterday|earlier today)\b/i, "time");
-  push(/\b\d+(?:[.,]\d+)?\b|\b(?:two|three|four|five|six|seven|eight|nine|ten|dozens?|hundreds?)\b/i, "count");
+  // Clock times ("1:16 p.m.", "13:05", "1 p.m.") are time words, not counts.
+  push(/\b\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)|\b(?:[01]?\d|2[0-3]):[0-5]\d\b/i, "time");
+  const masked = clause.replace(/\b\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)|\b(?:[01]?\d|2[0-3]):[0-5]\d\b/gi, (x) => " ".repeat(x.length));
+  { const m = /\b\d+(?:[.,]\d+)?\b|\b(?:two|three|four|five|six|seven|eight|nine|ten|dozens?|hundreds?)\b/i.exec(masked); if (m) out.push({ text: clause.slice(m.index, m.index + m[0].length), needs: "count" }); }
   push(/\b(?:this (?:photo(?:graph)?|image|picture|footage|video|clip) shows?|seen here|pictured|here you can see)\b/i, "depiction");
   push(/\b(?:officials?|police|authorities)\s+(?:say|said|says)\b|\baccording to\b/i, "attribution");
   push(/\b(?:evacuat\w+|burn\w*|collaps\w+|flood\w*|divert\w+|clos\w+|block\w+|rescu\w+|fled|injur\w+|kill\w+|arrest\w+)\b/i, "action");

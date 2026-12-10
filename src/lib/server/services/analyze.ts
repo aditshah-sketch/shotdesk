@@ -1,4 +1,5 @@
 import "server-only";
+import { refineWithClockTime } from "@/lib/domain/time";
 import { z } from "zod";
 import { generateJson, UNTRUSTED_RULES } from "../providers/gemini";
 import { detectQualifiers, extractNumbers, hasAttribution, hasNegation, splitSentences } from "@/lib/domain/text";
@@ -257,12 +258,22 @@ export function postProcess(raw: ModelOutT, text: string, modelName: string | nu
     const ms = raw.sentences.find((s) => s.index === index);
     const clauses: AnalyzedClause[] = [];
     let from = 0;
+    const kept: Array<{ c: ModelOutT["sentences"][number]["clauses"][number]; rel: number }> = [];
     for (const c of ms?.clauses ?? []) {
       const i = sp.text.indexOf(c.text, from);
       if (!c.text.trim() || i < 0) continue;
       from = i + c.text.length;
-      clauses.push(clauseFrom(c, sp.start + i, c.text, refs));
+      const words = c.text.trim().split(/\s+/).filter((w) => /\p{L}|\p{N}/u.test(w)).length;
+      const prev = kept[kept.length - 1];
+      if (prev && words < 3) {
+        // A fragment ("today.") is not a separate claim: fold it into the previous clause.
+        const merged = sp.text.slice(prev.rel, i + c.text.length);
+        prev.c = { ...prev.c, text: merged, timeExpressions: [...prev.c.timeExpressions, ...c.timeExpressions], qualifiers: [...prev.c.qualifiers, ...c.qualifiers], negated: prev.c.negated || c.negated };
+        continue;
+      }
+      kept.push({ c, rel: i });
     }
+    for (const k of kept) clauses.push(clauseFrom(k.c, sp.start + k.rel, k.c.text, refs));
     if (!clauses.length) clauses.push(clauseFrom({ text: sp.text, incidentRef: incidents[0]?.ref ?? null, kind: guessKind(sp.text), attribution: null, qualifiers: [], negated: false, quantities: [], entities: [], timeExpressions: [] }, sp.start, sp.text, refs));
     return { index, start: sp.start, end: sp.end, text: sp.text, clauses };
   });
@@ -407,6 +418,7 @@ ${spans.map((s, i) => `[${i}] ${s.text}`).join("\n")}
   }
 }
 
-export function resolveIncidentTime(inc: AnalyzedIncident, referenceTime: string) {
-  return resolveRelative(inc.timeTerm, referenceTime, inc.location.timezone, inc.absoluteDate ? { value: inc.absoluteDate, precision: "day" } : null);
+export function resolveIncidentTime(inc: AnalyzedIncident, referenceTime: string, leadText?: string) {
+  const base = resolveRelative(inc.timeTerm, referenceTime, inc.location.timezone, inc.absoluteDate ? { value: inc.absoluteDate, precision: "day" } : null);
+  return leadText ? refineWithClockTime(base, leadText) : base;
 }

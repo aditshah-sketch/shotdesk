@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useRef, useState } from "react";
 import clsx from "clsx";
 import { makeT, type Dict } from "@/lib/client/t";
 import { Button, Card, Field, inputCls } from "./ui";
@@ -9,7 +9,8 @@ type Kind = "upload" | "correction-only" | "decline" | "contact";
 
 export function ContributorForm(p: { token: string; dict: Dict; tag: string; sentence: string; scopeChanged: boolean; gap: string; proposedUse: string; channels: string[]; credit: string; expiresAt: string | null }) {
   const t = makeT(p.dict);
-  const idem = useMemo(() => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Math.random()).slice(2)), []);
+  // One key per form, made on first submit, so a retry is recognised as the same answer.
+  const idemRef = useRef<string | null>(null);
   const [kind, setKind] = useState<Kind | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -33,7 +34,8 @@ export function ContributorForm(p: { token: string; dict: Dict; tag: string; sen
         setErr(null);
         const fd = new FormData(e.currentTarget);
         fd.set("kind", kind);
-        fd.set("idempotencyKey", idem);
+        idemRef.current ??= typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        fd.set("idempotencyKey", idemRef.current);
         fd.set("consentLanguage", p.tag);
         if (mine) fd.set("authorship", mine === "yes" ? "I took this photo myself" : "Someone else took it");
         // Retry once on network failure; the idempotency key makes this safe.

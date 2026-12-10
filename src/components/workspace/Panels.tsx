@@ -318,9 +318,16 @@ export function EditionsPanel({ v, act, editor, t }: { v: V; act: Act; editor: s
     setPack(x.pack);
   };
   useEffect(() => {
-    void load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tag, v.revision.id]);
+    let live = true;
+    api<{ edition: EditionView | null; pack: Array<{ id: string; kind: string; text: string }> }>(`/api/stories/${v.story.id}/editions/${tag}`).then((x) => {
+      if (!live) return;
+      setEd(x.edition);
+      setPack(x.pack);
+    });
+    return () => {
+      live = false;
+    };
+  }, [tag, v.story.id, v.revision.id]);
   const blocking = ed ? ed.items.filter((i) => i.stale || i.checks.some((c) => c.ok === false)).length : 0;
   return (
     <div className="space-y-4">
@@ -474,8 +481,8 @@ function ItemRow({ i, tag, dir, storyId, act, editor, srcLang, reload }: { i: Ed
       </td>
       <td className="py-2">
         <ul className="space-y-0.5 text-[12px]">
-          {i.checks.map((c) => (
-            <li key={c.id} title={c.detail}>
+          {i.checks.map((c, ci) => (
+            <li key={`${c.id}-${ci}`} title={c.detail}>
               <span className={c.ok === false ? "text-red-fg" : c.ok ? "text-green-fg" : "text-ink-3"}>{c.ok === false ? "✕" : c.ok ? "✓" : "–"}</span> {c.id}
               {c.ok === false ? <span className="block text-red-fg">{c.detail}</span> : null}
             </li>
@@ -542,7 +549,7 @@ export function ExportPanel({ v, act }: { v: V; act: Act }) {
           <>
             <Card className={clsx("p-4", res.fatal.length ? "border-red-fg/40" : "")}>
               <div className="flex flex-wrap items-center gap-2">
-                <Badge tone={res.ok ? "green" : "yellow"}>{res.ok ? "Export ready" : "Partial — items blocked"}</Badge>
+                <Badge tone={res.fatal.length ? "red" : res.blocked.length ? "yellow" : "green"}>{res.fatal.length ? "Export refused" : res.blocked.length ? "Exported — some items held back" : "Export ready"}</Badge>
                 <span className="text-[13px] text-ink-3">
                   Revision {res.revisionNo} · {res.lines.length} included · {res.blocked.length} blocked · {res.missingLines.length} lines without a visual
                 </span>
@@ -582,7 +589,7 @@ export function ExportPanel({ v, act }: { v: V; act: Act }) {
                   const a = v.assets.find((x) => x.id === l.assetId);
                   return (
                     <li key={l.assetId + l.sentenceId} className="flex gap-3 text-[13px]">
-                      <span className="w-6 text-right font-mono text-ink-3">{l.order + 1}</span>
+                      <span className="w-6 text-right font-mono text-ink-3">{l.order}</span>
                       {a ? <Thumb a={a} r={l.rights} label={l.requiredOverlay} className="w-28 shrink-0" /> : null}
                       <div className="min-w-0">
                         <p>{l.caption}</p>
@@ -602,7 +609,7 @@ export function ExportPanel({ v, act }: { v: V; act: Act }) {
                 <ul className="mt-2 space-y-2 text-[13px]">
                   {res.blocked.map((b) => (
                     <li key={b.assetId + b.sentenceId}>
-                      <span className="font-mono text-ink-3">{b.order + 1}.</span> {v.assets.find((a) => a.id === b.assetId)?.title ?? b.assetId}
+                      <span className="font-mono text-ink-3">{b.order}.</span> {v.assets.find((a) => a.id === b.assetId)?.title ?? b.assetId}
                       <ul className="list-disc pl-6 text-red-fg">
                         {b.reasons.map((r, i) => (
                           <li key={i}>{r}</li>
@@ -619,7 +626,7 @@ export function ExportPanel({ v, act }: { v: V; act: Act }) {
                 <ul className="mt-2 space-y-1">
                   {res.missingLines.map((m) => (
                     <li key={m.sentenceId}>
-                      {m.order + 1}. {m.sentence}
+                      {m.order}. {m.sentence}
                     </li>
                   ))}
                 </ul>

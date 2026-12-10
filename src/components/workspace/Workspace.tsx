@@ -31,15 +31,18 @@ export function Workspace({ initial, dict }: { initial: V; dict: Dict }) {
   const [v, setV] = useState<V>(initial);
   const [tab, setTab] = useState<Tab>("shots");
   const [toast, setToast] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
-  const [editor, setEditor] = useState("");
+  // The name is a local convenience only; read it lazily on the client.
+  const [editor, setEditor] = useState(() => {
+    if (typeof window === "undefined") return "";
+    try {
+      return localStorage.getItem("sd_editor_name") ?? "";
+    } catch {
+      return "";
+    }
+  });
   const [readerTag, setReaderTag] = useState(initial.story.defaultReaderTag);
   const id = v.story.id;
 
-  useEffect(() => {
-    try {
-      setEditor(localStorage.getItem("sd_editor_name") ?? "");
-    } catch {}
-  }, []);
 
   const refresh = useCallback(async () => {
     const nv = await api<V>(`/api/stories/${id}`);
@@ -118,6 +121,7 @@ export function Workspace({ initial, dict }: { initial: V; dict: Dict }) {
           <input
             className={clsx(inputCls, "w-40 py-1 text-sm")}
             placeholder="Your name"
+            suppressHydrationWarning
             value={editor}
             onChange={(e) => {
               setEditor(e.target.value);
