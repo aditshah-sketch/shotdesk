@@ -12,3 +12,4 @@ next-env.d.ts
 src/lib/i18n/messages/.*.lock
 test-results/
 playwright-report/
+.vercel

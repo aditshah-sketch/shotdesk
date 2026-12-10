@@ -7,11 +7,20 @@
   "review": "none — machine draft, not reviewed by a fluent speaker",
   "model": "gemini-3.5-flash-lite",
   "generatedAt": "2026-12-10T10:16:20.734Z",
-  "keys": 217,
-  "missingKeys": [],
+  "keys": 214,
+  "missingKeys": [
+   "reader.machineDisclosure",
+   "c.correction",
+   "tax.crime-justice.court-proceedings"
+  ],
   "placeholderErrors": [],
   "scriptShare": 0.992,
-  "error": null
+  "error": null,
+  "removedForForeignScript": [
+   "reader.machineDisclosure",
+   "c.correction",
+   "tax.crime-justice.court-proceedings"
+  ]
  },
  "messages": {
   "app.name": "ShotDesk",
@@ -96,7 +105,6 @@
   "reader.eventLocal": "ಘಟನಾ ಸ್ಥಳದಲ್ಲಿ ಕಾರ್ಯಕ್ರಮದ ದಿನಾಂಕ",
   "reader.yourTime": "ಘಟನೆ ನಡೆದಾಗ ನಿಮ್ಮ ಸಾಧನದ ಸಮಯ ಬದಲಾಗುವುದಿಲ್ಲ.",
   "reader.fileLabel": "ಫೈಲ್ ಚಿತ್ರ",
-  "reader.machineDisclosure": "ಈ ಆವೃತ್ತಿಯನ್ನು ಪರಿಶೀಲಿಸಿದ ಇಂಗ್ಲಿಷ್ ਦਾವೇಗಳಿಂದ ಯಂತ್ರ ಅನುವಾದದ ಮೂಲಕ ಸಿದ್ಧಪಡಿಸಲಾಗಿದೆ.",
   "rights.green": "ಬಳಕೆಗೆ ಮುಕ್ತ",
   "rights.blue": "ಕ್ರೆಡಿಟ್‌ನೊಂದಿಗೆ ಮುಕ್ತ",
   "rights.yellow": "ಸಂಭಾವ್ಯ ನ್ಯಾಯಯುತ ಬಳಕೆ — ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ",
@@ -127,7 +135,6 @@
   "c.capture": "ನೀವು ಇದನ್ನು ಎಲ್ಲಿ ಮತ್ತು ಯಾವಾಗ ತೆಗೆದಿದ್ದೀರಿ?",
   "c.uncertainty": "ನಿಮಗೆ ಖಚಿತವಿಲ್ಲದ ಯಾವುದಾದರೂ ವಿಷಯವಿದೆಯೇ?",
   "c.thirdParty": "ಬೇರೆ ಯಾರದ್ದಾದರೂ ಕೆಲಸ, ಲೋಗೋ ಅಥವಾ ಖಾಸಗಿ ಮಾಹಿತಿ ಗೋಚರಿಸುತ್ತಿದೆಯೇ?",
-  "c.correction": "ವಾಕ್ಯದಲ್ಲಿ ಏą ತಪ್ಪಾಗಿದೆ, ಅಥವಾ ನೀವು ನಿಜವಾಗಿ ಏನು ನೋಡಿದ್ದೀರಿ?",
   "c.creditName": "ನಾವು ನಿಮಗೆ ಹೇಗೆ ಕ್ರೆಡಿಟ್ ನೀಡಬೇಕು? (ಯಾವುದೇ ಹೆಸರಿಲ್ಲದಿದ್ದರೆ ಖಾಲಿ ಬಿಡಿ)",
   "c.permission": "ನೀವು ಅನುಮತಿಸುವುದು",
   "c.geography": "ಇದನ್ನು ಎಲ್ಲಿ ತೋರಿಸಬಹುದು",
@@ -160,7 +167,6 @@
   "tax.crime-justice": "ಅಪರಾಧ ಮತ್ತು ನ್ಯಾಯ",
   "tax.crime-justice.allegations": "ಆರೋಪಗಳು ಮತ್ತು ತನಿಖೆಗಳು",
   "tax.crime-justice.arrests-charges": "ಬಂಧನಗಳು ಮತ್ತು ಆರೋಪಗಳು",
-  "tax.crime-justice.court-proceedings": "ನ್ಯಾಯಾಲಯದ कार्यवाही",
   "tax.crime-justice.judgments": "ತೀರ್ಪುಗಳು",
   "tax.government-politics": "ಸರ್ಕಾರ ಮತ್ತು ರಾಜಕೀಯ",
   "tax.government-politics.elections": "ಚುನಾವಣೆಗಳು",

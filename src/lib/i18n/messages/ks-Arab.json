@@ -7,11 +7,24 @@
   "review": "none — machine draft, not reviewed by a fluent speaker",
   "model": "gemini-3.5-flash-lite",
   "generatedAt": "2026-12-10T10:17:09.681Z",
-  "keys": 217,
-  "missingKeys": [],
+  "keys": 212,
+  "missingKeys": [
+   "lang.uiMissing",
+   "reader.reported",
+   "reader.unknown",
+   "c.submit",
+   "tax.public-safety.missing-persons"
+  ],
   "placeholderErrors": [],
   "scriptShare": 0.985,
-  "error": null
+  "error": null,
+  "removedForForeignScript": [
+   "lang.uiMissing",
+   "reader.reported",
+   "reader.unknown",
+   "c.submit",
+   "tax.public-safety.missing-persons"
+  ]
  },
  "messages": {
   "app.name": "ShotDesk",
@@ -33,7 +46,6 @@
   "lang.requested": "درخواست درج آے کرنہٕ۔ اَکھ نیوز روم ایڈیٹر کِریو ژانٛچ۔",
   "lang.noMatch": "کُنہِ تہِ زبان سٟتؠ مَلِو نَو “{q}”۔",
   "lang.uiDraft": "یَمہِ زبان مَنٛز انٹرفیس متن چھُ مشین ڈرافٹ تہٕ چھُ نہٕ کانٛہہ روانی سٟتؠ بولنس وچھمت۔",
-  "lang.uiMissing": "انٹرفیس متن چھُ نہٕ {lang} مَنٛز دستیاب۔ نیویگیشن چھِ انگریزی مَنٛز ظٲہر گژھان؛ کہانی پنٕਨ پٔتحِ چھِ الگ پیش کرنہٕ یوان۔",
   "lang.change": "زبان بدلِو",
   "common.loading": "لوڈ گژھان چھُ…",
   "common.error": "کانٛہہ گٔے خرابی۔",
@@ -54,8 +66,6 @@
   "reader.localTime": "جاۓ پؠٹھ مقامی وقت ({tz})",
   "reader.timeUnknown": "وقت چھُ نہٕ طے شدہ",
   "reader.placeUnknown": "جاۓ چھےٚ نہٕ طے شدہ",
-  "reader.reported": "क्या چھُ رپورٹ آمت کرنہٕ، تہٕ کُس کٔر",
-  "reader.unknown": "क्या چھُ نہٕ تہٕ ناوٲژ",
   "reader.updated": "پٔتحِ چھےٚ ژٲنٛچ کرٛامٕژ {time}",
   "reader.visuals": "یَمہِ کہانی مَنٛز تصویر",
   "reader.incidentImage": "یَمہِ واقعُک تصویر",
@@ -134,7 +144,6 @@
   "c.expiry": "اجازت ختم ہوتی ہے",
   "c.allowEdits": "آپ تراش سکتے ہیں یا کیپشن شامل کر سکتے ہیں",
   "c.consent": "میں صرف اس کہانی کے لیے ان شرائط سے اتفاق کرتا ہوں",
-  "c.submit": "मेरा जवाब भेजें",
   "c.sending": "بھیج رہا ہے…",
   "c.thanks": "شکریہ۔ استعمال کرنے سے پہلے ایڈیٹر آپ کے جواب کا جائزہ لے گا۔",
   "c.expired": "یہ درخواست ختم ہو گئی ہے یا واپس لے لی گئی ہے۔",
@@ -155,7 +164,6 @@
   "tax.public-safety.fire-rescue": "آگ اور بچاؤ",
   "tax.public-safety.accidents": "حادثات",
   "tax.public-safety.structural-collapse": "ساختی انہدام",
-  "tax.public-safety.missing-persons": "لاپत्ता افراد",
   "tax.public-safety.disaster-response": "آفت سے نمٹنے",
   "tax.crime-justice": "جرم اور انصاف",
   "tax.crime-justice.allegations": "الزامات اور تحقیقات",

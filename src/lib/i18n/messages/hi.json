@@ -11,7 +11,8 @@
   "missingKeys": [],
   "placeholderErrors": [],
   "scriptShare": 0.997,
-  "error": null
+  "error": null,
+  "removedForForeignScript": []
  },
  "messages": {
   "app.name": "ShotDesk",

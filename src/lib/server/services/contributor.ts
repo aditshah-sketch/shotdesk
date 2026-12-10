@@ -134,8 +134,9 @@ export function submitContribution(token: string, sub: ContributorSubmission): {
   return tx(() => {
     if (sub.kind === "upload" && sub.file) {
       uploadId = newId("upl");
-      // Private storage outside /public, random name, original metadata kept private.
-      fs.writeFileSync(path.join(UPLOAD_DIR, uploadId), sub.file.bytes, { mode: 0o600 });
+      // Private storage in the database (never under /public), random id; original
+      // metadata is kept private and the bytes are served only to signed-in editors.
+      insert("private_uploads", uploadId, { b64: Buffer.from(sub.file.bytes).toString("base64") }, { story_id: a.storyId, parent_id: a.id });
     }
     const channels = (sub.channels ?? []).filter((c) => (ALL_CHANNELS as readonly string[]).includes(c));
     const consentText =
@@ -276,9 +277,13 @@ export function readUpload(storyId: string, uploadId: string): { bytes: Buffer; 
   if (!/^upl_[a-f0-9]{16}$/.test(uploadId)) return null;
   const a = list<AssignmentData>("assignments", { story_id: storyId }).find((x) => x.data.response?.uploadId === uploadId);
   if (!a) return null;
+  const mime = a.data.response?.uploadMime ?? "application/octet-stream";
+  const row = get<{ b64: string }>("private_uploads", uploadId);
+  if (row && row.meta.story_id === storyId) return { bytes: Buffer.from(row.data.b64, "base64"), mime };
+  // Uploads saved before database storage existed live on the local disk.
   const f = path.join(UPLOAD_DIR, uploadId);
   if (!fs.existsSync(f)) return null;
-  return { bytes: fs.readFileSync(f), mime: a.data.response?.uploadMime ?? "application/octet-stream" };
+  return { bytes: fs.readFileSync(f), mime };
 }
 
 export function pairingsForSentence(storyId: string, sentenceId: string) {

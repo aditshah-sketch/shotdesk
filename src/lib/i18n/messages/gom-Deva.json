@@ -7,11 +7,18 @@
   "review": "none — machine draft, not reviewed by a fluent speaker",
   "model": "gemini-3.5-flash-lite",
   "generatedAt": "2026-12-10T10:23:27.855Z",
-  "keys": 217,
-  "missingKeys": [],
+  "keys": 215,
+  "missingKeys": [
+   "reader.status.machine-draft",
+   "c.allowEdits"
+  ],
   "placeholderErrors": [],
   "scriptShare": 0.995,
-  "error": null
+  "error": null,
+  "removedForForeignScript": [
+   "reader.status.machine-draft",
+   "c.allowEdits"
+  ]
  },
  "messages": {
   "app.name": "ShotDesk",
@@ -66,7 +73,6 @@
   "reader.inspect": "मूळ पुरावो तपासात",
   "reader.originalText": "मूळ मजकूर",
   "reader.translatedQuote": "भाषांतर केल्लो उतराव — मूळ ताच्या शेजारी दिला",
-  "reader.status.machine-draft": "यंत्र मसुदो — स्वयंचलित तपासणीत अडचणी मेळ्ಲ್ಯात; तपासूंक ना",
   "reader.status.awaiting-review": "यंत्र भाषांतर — स्वयंचलित तपासणी पास जाल्या, प्रवाही तपासणीची वाट पळयता",
   "reader.status.reviewed": "प्रवाही उलोवप्याकडल्यान तपासलां: {name}",
   "reader.status.human-authored": "मानवी अनुवादकान बरयलां, तपासणीची वाट पळयता",
@@ -132,7 +138,6 @@
   "c.permission": "तुम्ही काय परवानगी देता",
   "c.geography": "तो कुठे दाखवला जाऊ शकतो",
   "c.expiry": "परवानगी समाप्त होणारी तारीख",
-  "c.allowEdits": "तुम्ही क्रॉप करू शकता կин कॅप्शन जोडू शकता",
   "c.consent": "मी फक्त या कथेसाठी या अचूक अटींना सहमत आहे",
   "c.submit": "माझे उत्तर पाठवा",
   "c.sending": "पाठवत आहे…",

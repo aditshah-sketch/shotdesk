@@ -1,0 +1,17 @@
+{
+ "meta": {
+  "tag": "gom-Knda",
+  "language": "Konkani",
+  "script": "Knda",
+  "status": "failed",
+  "review": "none — machine draft, not reviewed by a fluent speaker",
+  "model": "gemini-3.5-flash-lite",
+  "generatedAt": "2026-12-10T10:26:24.941Z",
+  "keys": 217,
+  "missingKeys": [],
+  "placeholderErrors": [],
+  "scriptShare": 0,
+  "error": "script share 0.00 < 0.60"
+ },
+ "messages": {}
+}

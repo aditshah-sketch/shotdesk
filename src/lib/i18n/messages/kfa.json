@@ -7,11 +7,18 @@
   "review": "none — machine draft, not reviewed by a fluent speaker",
   "model": "gemini-3.5-flash-lite",
   "generatedAt": "2026-12-10T10:15:53.499Z",
-  "keys": 217,
-  "missingKeys": [],
+  "keys": 215,
+  "missingKeys": [
+   "c.correction",
+   "tax.crime-justice.court-proceedings"
+  ],
   "placeholderErrors": [],
   "scriptShare": 0.995,
-  "error": null
+  "error": null,
+  "removedForForeignScript": [
+   "c.correction",
+   "tax.crime-justice.court-proceedings"
+  ]
  },
  "messages": {
   "app.name": "ShotDesk",
@@ -127,7 +134,6 @@
   "c.capture": "ನೀವು ಅದನ್ನು ಯಾವಾಗ ಮತ್ತು ಎಲ್ಲಿ ತೆಗೆದಿದ್ದೀರಿ?",
   "c.uncertainty": "ನಿಮಗೆ ಖಚಿತವಿಲ್ಲದ ಯಾವುದಾದರೂ ವಿಷಯವಿದೆಯೇ?",
   "c.thirdParty": "ಬೇರೆ ಯಾರದ್ದಾದರೂ ಕೆಲಸ, ಲೋಗೋ ಅಥವಾ ಖಾಸಗಿ ಮಾಹಿತಿ ಗೋಚರಿಸುತ್ತದೆಯೇ?",
-  "c.correction": "ವಾಕ್ಯದಲ್ಲಿ ಏą ತಪ್ಪಾಗಿದೆ, ಅಥವಾ ನೀವು ವಾಸ್ತವವಾಗಿ ಏನು ನೋಡಿದ್ದೀರಿ?",
   "c.creditName": "ನಾವು ನಿಮಗೆ ಹೇಗೆ ಕ್ರೆಡಿಟ್ ನೀಡಬೇಕು? (ಯಾವುದೇ ಹೆಸರಿಲ್ಲದಿದ್ದರೆ ಖಾಲಿ ಬಿಡಿ)",
   "c.permission": "ನೀವು ಏನು ಅನುಮತಿಸುತ್ತೀರಿ",
   "c.geography": "ಇದನ್ನು ಎಲ್ಲಿ ತೋರಿಸಬಹುದು",
@@ -160,7 +166,6 @@
   "tax.crime-justice": "ಅಪರಾಧ ಮತ್ತು ನ್ಯಾಯ",
   "tax.crime-justice.allegations": "ಆರೋಪಗಳು ಮತ್ತು ತನಿಖೆಗಳು",
   "tax.crime-justice.arrests-charges": "ಬಂಧನಗಳು ಮತ್ತು ಆರೋಪಗಳು",
-  "tax.crime-justice.court-proceedings": "ನ್ಯಾಯಾಲಯದ कार्यवाही",
   "tax.crime-justice.judgments": "ತೀರ್ಪುಗಳು",
   "tax.government-politics": "ಸರ್ಕಾರ ಮತ್ತು ರಾಜಕೀಯ",
   "tax.government-politics.elections": "ಚುನಾವಣೆಗಳು",

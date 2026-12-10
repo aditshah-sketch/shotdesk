@@ -56,8 +56,21 @@ Open http://localhost:3400.
 | `SCRAPINGBEE_API_KEY`, `SCRAPINGBEE_MAX_SEARCHES_PER_RUN` | Web and news search, capped per run (default 3) |
 | `EDITOR_PASSWORD`, `SHOTDESK_HOSTED` | Editor sign-in (HMAC-signed cookie); `SHOTDESK_HOSTED=1` marks a public production host |
 | `NEWSROOM_NAME` | Newsroom name shown to contributors and in exports |
+| `DATABASE_URL` | Postgres connection string. When set, it replaces SQLite (used on Vercel with Neon) |
 | `SHOTDESK_DATA_DIR` | Location of the SQLite database and private uploads (default `.data`) |
 | `SHOTDESK_DISABLE_LIVE=1` | Turns off every live provider (used by the tests) |
+
+### Hosted on Vercel
+
+Live at **https://shotdesk-amber.vercel.app**. Editor pages need the editor password; reader pages and contributor links are public.
+
+When `DATABASE_URL` is set, ShotDesk stores everything in Postgres (Neon) instead of SQLite, including contributor uploads, so every serverless instance sees the same data. The store keeps its synchronous API: queries run on a worker thread that holds one connection, and the calling thread waits for each answer. That is simple and correct, but slower than a native async driver (a page makes a few dozen round trips of about 5–20 ms each).
+
+```bash
+vercel deploy --prod --archive=tgz
+```
+
+Production variables: `DATABASE_URL`, `GEMINI_*`, `SCRAPINGBEE_*`, `NEWSROOM_NAME`, `EDITOR_PASSWORD`. `VERCEL=1` is set by the platform and switches the editor routes into hosted mode.
 
 ### Single-instance deployment
 

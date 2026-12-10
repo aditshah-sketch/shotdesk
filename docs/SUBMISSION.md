@@ -2,6 +2,7 @@
 
 Challenge: *Fetch Real, Rights-Safe Visuals for Breaking News* (Magicroll).
 Build date: 10 December 2026.
+Live: https://shotdesk-amber.vercel.app (Vercel, with Neon Postgres in us-east-1).
 
 ## Level reached
 
@@ -69,6 +70,7 @@ Export files were inspected by hand: `shot-list.txt`, `manifest.json`, `credits.
 | `npm run smoke:live` | **Live** Commons, Openverse, Gemini (web search skipped to save credits) | 3 ok, 1 skipped |
 | Live Seoul run above | **Live**, all providers | completed (see table) |
 | `npm run typecheck`, `npm run lint` | — | clean |
+| Hosted checks on Vercel and Neon (API) | **Live** deployment | sign-in, fixture story, workspace, Tamil and Urdu reader, edition, export, contributor upload (editor-only: 200 signed in, 401 anonymous) |
 
 Acceptance cases covered by automated tests:
 - Cases 1–14, 17, 19–25, 27–30 and 32 are covered directly in `tests/unit` and `tests/e2e`.
@@ -83,4 +85,5 @@ Acceptance cases covered by automated tests:
 - Rights labels are indicative. A human editor reviews every visual before publication, and nothing here is legal clearance.
 - Automatic translation checks catch dropped numbers, negation, qualifiers, attribution and names. They are **not** a review of linguistic quality. Checks that can only be confirmed through back-translation are marked "a fluent reviewer must confirm", never "pass".
 - No verification here searches the whole Internet. Earliest-appearance evidence comes only from sources that ShotDesk actually read.
-- Single-instance storage (SQLite plus a local private upload folder).
+- Local runs use SQLite. The hosted copy uses Neon Postgres through a synchronous worker bridge, which is correct but not built for heavy traffic.
+- The Gemini key hit its quota (HTTP 429) late in the build. Until it resets, script analysis falls back to the keyword heuristic and says so, and new machine editions are unavailable. Language catalogue generation also stopped part-way (see the coverage page).
