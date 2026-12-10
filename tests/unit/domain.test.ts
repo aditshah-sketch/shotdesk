@@ -6,7 +6,7 @@ import { decideRights, decideContributor, socialPlatform, type GrantView } from 
 import { evaluatePairing, locationMatch } from "@/lib/domain/pairing";
 import { gateExport, labelSurvivesCrop, type ShotCandidate } from "@/lib/domain/export";
 import { reachFromEvidence, validatePriority, coerceTaxonomy } from "@/lib/domain/taxonomy";
-import { resolveRelative, refineWithClockTime, dateIn, relationToIncidentDate } from "@/lib/domain/time";
+import { resolveRelative, refineWithClockTime, dateIn, relationToIncidentDate, detectOldPictureWording } from "@/lib/domain/time";
 import { splitSentences, extractNumbers, evidenceDemandingWords } from "@/lib/domain/text";
 import { alignSentences, affectedSentenceIds } from "@/lib/domain/revisions";
 import { assignSourceFamilies, countIndependentFamilies } from "@/lib/domain/sources";
@@ -155,6 +155,18 @@ describe("pairing", () => {
     expect(p.verdict).toBe("ineligible");
     expect(p.dims.date.state).toBe("contradicted");
     expect(relationToIncidentDate(a.earliestSeen!.time, "2026-12-10", "Asia/Tokyo")).toBe("before");
+  });
+  it("7b: a same-day page picture captioned 'file photo' or 'representative image' fails as current footage", () => {
+    for (const cap of ["Firefighters at the scene. (File photo)", "Representative image", "प्रतीकात्मक तस्वीर", "Fire tenders outside the depot in 2019"]) {
+      const a = asset({ lane: "incident", provider: "web-page", description: cap, postedAt: t("2026-12-10T09:00:00+09:00", "page", "Asia/Tokyo") });
+      const p = pair(a, "Smoke rose over the substation this morning.");
+      expect(p.verdict, cap).toBe("ineligible");
+      expect(p.dims.date.state, cap).toBe("contradicted");
+    }
+    // A headline recalling an earlier year is not enough on its own; and context use is unaffected.
+    expect(detectOldPictureWording("2026-12-10", null, "Worst fire since 2019 hits market")).toBeNull();
+    const ctx = asset({ title: "File:Shibuya Station Hachiko exit.jpg", description: "Archive photo of the exit", categories: ["Shibuya Station"], captureAt: t("2021-04-03", "Commons") });
+    expect(pair(ctx, "Trains near Shibuya Station were suspended this morning.").verdict).toBe("eligible");
   });
   it("8: an eligible archive location shot carries the credit and a persistent FILE IMAGE label", () => {
     const a = asset({ title: "File:Shibuya Station Hachiko exit.jpg", categories: ["Shibuya Station"], captureAt: t("2021-04-03", "Commons") });

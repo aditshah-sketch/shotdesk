@@ -34,6 +34,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link className="rounded px-2.5 py-1.5 hover:bg-paper" href="/stories">
                 {ui.t("nav.stories")}
               </Link>
+              <Link className="rounded px-2.5 py-1.5 hover:bg-paper" href="/check" lang="en">
+                Test a visual
+              </Link>
               <Link className="rounded px-2.5 py-1.5 hover:bg-paper" href="/languages">
                 Language coverage
               </Link>

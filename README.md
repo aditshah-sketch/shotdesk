@@ -20,10 +20,11 @@ These five values are set independently:
 
 So, for example, a Spanish script about a fire in Tokyo is searched in Japanese and English, and read in Tamil or Urdu.
 
-## Three signature interactions
+## Signature interactions
 
 - **Challenge this shot.** Open any proposed shot to see why it fits that sentence. Every element (event, date, place, action, attribution, count, rights) is marked as supported, unknown, contradicted or not required. A count backed by a source quote is never "contradicted" just because the photo shows fewer items.
 - **What changed?** Edit the script and ShotDesk lines up the sentences. Only pairings, approvals and translated items that depended on a changed line become invalid. A stale browser tab cannot export.
+- **Test a visual.** Paste any news page, Commons file or social link at `/check`. ShotDesk runs the rights, date, old-picture-wording and authenticity checks on that one item and lists each result with its reason, so a judge can try their own planted fake or old photo.
 - **The missing shot.** For a sentence with no usable visual, draft a request and generate a single-use private link. You send the link yourself: ShotDesk never contacts anyone. The contributor's mobile page records a scoped permission grant. Their upload is stored privately until an editor accepts it.
 
 ## Run it
@@ -45,7 +46,7 @@ npm run dev
 Open http://localhost:3400.
 
 - **No keys:** the labelled fixture demo still works. Click **Open the labelled fixture demo** on the home page. It is a fictional incident, clearly marked, and makes no live calls.
-- **Live mode:** set `GEMINI_API_KEY` (analysis, vision, translation) and `SCRAPINGBEE_API_KEY` (Google web and news search). Wikimedia Commons and Openverse need no key.
+- **Live mode:** set `GEMINI_API_KEY` (analysis, vision, translation). Incident news comes first from Google News RSS and Bing News RSS, which need no key. Tavily (`TAVILY_API_KEY`) and the paid Google search (`SCRAPINGBEE_API_KEY`) are used only when the free feeds return fewer than four leads. Wikimedia Commons and Openverse need no key.
 - **Editor password:** set `EDITOR_PASSWORD` to require sign-in. In a hosted production setup (a production build on Vercel, or with `SHOTDESK_HOSTED=1`), editor routes refuse all access until a password is set, unless the owner explicitly sets `SHOTDESK_OPEN_ACCESS=1`.
 
 ### Environment
@@ -53,7 +54,10 @@ Open http://localhost:3400.
 | Variable | Purpose |
 |---|---|
 | `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | Script analysis, image reading and translation (server-only). If the primary model is overloaded, ShotDesk retries and then switches to the fallback model. |
-| `SCRAPINGBEE_API_KEY`, `SCRAPINGBEE_MAX_SEARCHES_PER_RUN` | Web and news search, capped per run (default 3) |
+| `SCRAPINGBEE_API_KEY`, `SCRAPINGBEE_MAX_SEARCHES_PER_RUN` | Paid Google news search, used only when the free feeds are thin; capped per run (default 3) |
+| `TAVILY_API_KEY` | Optional news search, tried before the paid search when the free feeds are thin |
+| `JINA_API_KEY` | Optional. Jina Reader reads pages ShotDesk's own reader cannot open (title and date only, never images). Works without a key at a low rate |
+| `SIGHTENGINE_API_USER`, `SIGHTENGINE_API_SECRET` | Optional AI-image detector for **Test a visual**. Without it, only explicit AI disclosures are checked and no score is shown |
 | `EDITOR_PASSWORD`, `SHOTDESK_HOSTED` | Editor sign-in (HMAC-signed cookie); `SHOTDESK_HOSTED=1` marks a public production host |
 | `NEWSROOM_NAME` | Newsroom name shown to contributors and in exports |
 | `DATABASE_URL` | Postgres connection string. When set, it replaces SQLite (used on Vercel with Neon) |

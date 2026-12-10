@@ -52,9 +52,12 @@ Export files were inspected by hand: `shot-list.txt`, `manifest.json`, `credits.
 | Use | Source or tool |
 |---|---|
 | Script understanding, image reading, translation drafts and back-translation | Google Gemini REST (`gemini-3.5-flash-lite`, falling back to `gemini-flash-lite-latest` after retries) |
-| Incident discovery (web and news) | Google results via the ScrapingBee Google API (capped per run, cached for 30 minutes) |
+| Incident discovery, free first | Google News RSS (last 48 hours, exact publication times; links are Google redirects, kept as dated headlines and not opened) and Bing News RSS (real article links, opened and inspected; Bing's thumbnails are never used). Keyless |
+| Incident discovery, fallback | Tavily news search (optional key), then Google results via the ScrapingBee Google API. Both are used only when the free feeds return fewer than four leads. Capped per run, cached for 30 minutes |
 | Openly licensed context images | Wikimedia Commons API (`extmetadata` licences); Openverse API |
-| Article reading | ShotDesk's own bounded page reader (URL validation, redirect re-checks, size and time caps; reads `og:`/JSON-LD metadata only) |
+| Article reading | ShotDesk's own bounded page reader (URL validation, redirect re-checks, size and time caps; reads `og:`/JSON-LD metadata only). Jina Reader as a fallback for pages it cannot open, for title and date only |
+| Old or stand-in pictures | Caption and title check for "file photo", "representative image", archive or stock wording (English and nine Indian languages) and earlier years. Applies to incident use only |
+| AI-image detection (Test a visual) | Explicit disclosures in captions, credits and Commons categories. Sightengine `genai` score only when its keys are set; otherwise "not checked", never an invented probability |
 | App | Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, zod, `node:sqlite` |
 | Fonts | Noto families per script, via `next/font` |
 | Tests | Vitest, Playwright (system Chrome) |
@@ -64,11 +67,13 @@ Export files were inspected by hand: `shot-list.txt`, `manifest.json`, `credits.
 
 | Suite | Mode | Result |
 |---|---|---|
-| `npm test`: `tests/unit/domain.test.ts` (35) and `tests/unit/fixture-flow.test.ts` (13) | Fixture and deterministic. Time frozen, live providers off | **48 passed** |
+| `npm test`: `tests/unit/domain.test.ts` (36), `tests/unit/fixture-flow.test.ts` (13), `tests/unit/news-feeds.test.ts` (3) | Fixture and deterministic. Time frozen, live providers off | **52 passed** |
 | `npm run test:e2e`: editor, reader (Tamil → Urdu RTL, uncovered language), contributor | Fixture stories in a real browser. Desktop Chrome and Pixel 7 emulation | **8 passed** |
 | `tests/live/record-fixture-translations.test.ts` | **Live** Gemini | passed (recorded 7 Tamil and 7 Urdu items) |
 | `npm run smoke:live` | **Live** Commons, Openverse, Gemini (web search skipped to save credits) | 3 ok, 1 skipped |
 | Live Seoul run above | **Live**, all providers | completed (see table) |
+| Seoul re-run with the free news feeds (local, 2026-12-10) | **Live** Google News RSS (15 results), Bing News RSS (1), Commons, Openverse | completed in 39 s; no paid search used |
+| Test a visual (local) | **Live** Commons and a news page | CC BY-SA file from 2023 → context only; disclosed AI-generated file → rejected; another outlet's photo → rejected; social link → link only |
 | `npm run typecheck`, `npm run lint` | — | clean |
 | Hosted checks on Vercel and Neon (API) | **Live** deployment | sign-in, fixture story, workspace, Tamil and Urdu reader, edition, export, contributor upload |
 
@@ -84,6 +89,7 @@ Acceptance cases covered by automated tests:
 
 - Rights labels are indicative. A human editor reviews every visual before publication, and nothing here is legal clearance.
 - Automatic translation checks catch dropped numbers, negation, qualifiers, attribution and names. They are **not** a review of linguistic quality. Checks that can only be confirmed through back-translation are marked "a fluent reviewer must confirm", never "pass".
+- No automated whole-web reverse-image search is connected (no free one exists). Test a visual says "not checked" for it and points to a manual TinEye or Lens check.
 - No verification here searches the whole Internet. Earliest-appearance evidence comes only from sources that ShotDesk actually read.
 - The hosted demo is deliberately open (no editor password, owner's choice). This departs from the spec rule against login bypasses in hosted production; it is one explicit setting (`SHOTDESK_OPEN_ACCESS=1`), not a development bypass, and setting `EDITOR_PASSWORD` closes it again.
 - Local runs use SQLite. The hosted copy uses Neon Postgres through a synchronous worker bridge, which is correct but not built for heavy traffic.

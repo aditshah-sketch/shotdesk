@@ -5,6 +5,7 @@ import { searchCommons, uploadHistory, type CommonsFile } from "../providers/com
 import { searchOpenverse } from "../providers/openverse";
 import { relativeDateToIso, SearchProviderError, webSearch, type WebLead } from "../providers/websearch";
 import { inspectPage } from "../providers/page";
+import { bingNews, googleNews, jinaRead, tavilyNews } from "../providers/news";
 import { readImage, toAssessment } from "./vision";
 import { decideStory } from "./decide";
 import { assignSourceFamilies } from "@/lib/domain/sources";
@@ -112,10 +113,48 @@ async function runSearch(storyId: string, runId: string) {
       continue;
     }
 
-    // ── Incident lane: live web search (first-party discovery) ──────────────
-    setStage(runId, "Searching the web for first-party coverage");
+    // ── Incident lane: free, keyless news feeds first ─────────────────────
+    // Google News RSS and Bing News RSS give dated headlines from the last 48h.
+    // Tavily (optional key) and the paid Google search are used only when the
+    // free feeds come back thin, so the paid budget is spent deliberately.
+    setStage(runId, "Searching news feeds for first-party coverage");
     const ordered = [...iq].sort((a, b) => Number(inc.sourceLanguages[0] === b.lang) - Number(inc.sourceLanguages[0] === a.lang));
-    for (const q of ordered.slice(0, 3)) {
+    const cc = inc.location.countryCode ?? null;
+    const feeds: Array<{ name: string; key: string; run: (q: string, lang: string) => Promise<WebLead[]> }> = [
+      { name: "google-news-rss", key: "gn", run: (q, lang) => googleNews(q, lang, cc) },
+      { name: "bing-news-rss", key: "bn", run: (q, lang) => bingNews(q, lang, cc) },
+    ];
+    async function leadQuery(p: { name: string; key: string; run: (q: string, lang: string) => Promise<WebLead[]> }, q: { q: string; lang: string }): Promise<number> {
+      if (!live) {
+        record(runId, storyId, { provider: p.name, lane: "incident", query: q.q, language: q.lang, state: "unavailable", resultCount: 0, error: "Live providers disabled", elapsedMs: 0 });
+        return 0;
+      }
+      const key = `web:${p.key}:${q.lang}:${q.q}`;
+      const cached = cacheGet<WebLead[]>(key);
+      if (cached) {
+        record(runId, storyId, { provider: p.name, lane: "incident", query: q.q, language: q.lang, state: "cache", resultCount: cached.value.length, error: `Cached result from ${cached.at}`, elapsedMs: 0 });
+        cached.value.forEach((lead) => webLeads.push({ lead, incidentId: inc.id, q: q.q, lang: q.lang }));
+        return cached.value.length;
+      }
+      const r = await timed(() => p.run(q.q, q.lang));
+      if (r.ok) {
+        cachePut(key, r.value);
+        record(runId, storyId, { provider: p.name, lane: "incident", query: q.q, language: q.lang, state: r.value.length ? "ok" : "zero-results", resultCount: r.value.length, error: null, elapsedMs: r.ms });
+        r.value.forEach((lead) => webLeads.push({ lead, incidentId: inc.id, q: q.q, lang: q.lang }));
+        return r.value.length;
+      }
+      const state: ProviderState = r.error instanceof SearchProviderError ? r.error.state : "error";
+      record(runId, storyId, { provider: p.name, lane: "incident", query: q.q, language: q.lang, state, resultCount: 0, error: r.error.message, elapsedMs: r.ms });
+      return 0;
+    }
+    let found = 0;
+    for (const q of ordered.slice(0, 3)) for (const f of feeds) found += await leadQuery(f, q);
+    const THIN = 4;
+    const tavilyKey = config.tavily();
+    if (found < THIN && tavilyKey) for (const q of ordered.slice(0, 2)) found += await leadQuery({ name: "tavily", key: "tv", run: (qq) => tavilyNews(qq, tavilyKey) }, q);
+
+    // Paid Google search (ScrapingBee): only when the free lanes are thin.
+    for (const q of found >= THIN ? [] : ordered.slice(0, 3)) {
       const key = `web:news:${q.lang}:${q.q}`;
       if (!live) {
         record(runId, storyId, { provider: "web-search (Google via ScrapingBee)", lane: "incident", query: q.q, language: q.lang, state: "unavailable", resultCount: 0, error: "Live providers disabled", elapsedMs: 0 });
@@ -141,6 +180,7 @@ async function runSearch(storyId: string, runId: string) {
         cachePut(key, r.value);
         record(runId, storyId, { provider: "web-search (Google via ScrapingBee)", lane: "incident", query: q.q, language: q.lang, state: r.value.length ? "ok" : "zero-results", resultCount: r.value.length, error: null, elapsedMs: r.ms });
         r.value.forEach((lead) => webLeads.push({ lead, incidentId: inc.id, q: q.q, lang: q.lang }));
+        found += r.value.length;
       } else {
         const state: ProviderState = r.error instanceof SearchProviderError ? r.error.state : "error";
         record(runId, storyId, { provider: "web-search (Google via ScrapingBee)", lane: "incident", query: q.q, language: q.lang, state, resultCount: 0, error: r.error.message, elapsedMs: r.ms });
@@ -207,17 +247,33 @@ async function runSearch(storyId: string, runId: string) {
   const seen = new Set<string>();
   const leads = webLeads.filter((l) => (seen.has(l.lead.url) ? false : (seen.add(l.lead.url), true)));
   const social = leads.filter((l) => socialPlatform(l.lead.url));
-  const toInspect = leads.filter((l) => !socialPlatform(l.lead.url)).slice(0, 8);
-  const inspections = await pool(toInspect, 3, async (l) => ({ l, r: await timed(() => inspectPage(l.lead.url)) }));
+  const headlines = leads.filter((l) => l.lead.openable === false && !socialPlatform(l.lead.url));
+  const openable = leads.filter((l) => l.lead.openable !== false && !socialPlatform(l.lead.url));
+  // Newest first, one page per publisher where possible, so eight inspections cover more outlets.
+  openable.sort((x, y) => Date.parse(y.lead.publishedAt ?? "") - Date.parse(x.lead.publishedAt ?? "") || 0);
+  const byHost = new Set<string>();
+  const firstPass = openable.filter((l) => (byHost.has(hostOf(l.lead.url) ?? l.lead.url) ? false : (byHost.add(hostOf(l.lead.url) ?? l.lead.url), true)));
+  const toInspect = [...firstPass, ...openable.filter((l) => !firstPass.includes(l))].slice(0, 8);
+  const jinaKey = config.jina() || null;
+  const inspections = await pool(toInspect, 3, async (l) => {
+    const r = await timed(() => inspectPage(l.lead.url));
+    // ShotDesk's own reader failed (blocked or script-rendered page): read the
+    // text through Jina Reader for title and date only. No image is taken from it.
+    if (live && (!r.ok || !r.value.ok)) {
+      const j = await timed(() => jinaRead(l.lead.url, jinaKey));
+      if (j.ok) return { l, r, jina: j.value };
+    }
+    return { l, r, jina: null };
+  });
   const evidenceRows: SourceEvidence[] = [];
   const assetsOut: Asset[] = [];
   const retrievedAt = new Date().toISOString();
 
-  for (const { l, r } of inspections) {
+  for (const { l, r, jina } of inspections) {
     const inc = incs.find((i) => i.id === l.incidentId)!.data;
     const page = r.ok ? r.value : null;
     const eid = newId("ev");
-    const published = page?.publishedAt ? parseSourceTime(page.publishedAt, `Page metadata (article:published_time) on ${hostOf(l.lead.url)}`, inc.location.timezone) : relativeDateToIso(l.lead.dateText) ? { ...parseSourceTime(relativeDateToIso(l.lead.dateText), `Search engine relative date “${l.lead.dateText}” (approximate)`), precision: "day" as const } : UNKNOWN_TIME("Publication time not found");
+    const published = page?.publishedAt ? parseSourceTime(page.publishedAt, `Page metadata (article:published_time) on ${hostOf(l.lead.url)}`, inc.location.timezone) : l.lead.publishedAt ? parseSourceTime(l.lead.publishedAt, `News feed publication time (${l.lead.via ?? "feed"})`, inc.location.timezone) : jina?.publishedTime ? parseSourceTime(jina.publishedTime, "Publication time read via Jina Reader", inc.location.timezone) : relativeDateToIso(l.lead.dateText) ? { ...parseSourceTime(relativeDateToIso(l.lead.dateText), `Search engine relative date “${l.lead.dateText}” (approximate)`), precision: "day" as const } : UNKNOWN_TIME("Publication time not found");
     const ev: SourceEvidence = {
       id: eid,
       storyId,
@@ -235,6 +291,12 @@ async function runSearch(storyId: string, runId: string) {
       fields: page ? page.fields : { note: r.ok ? "" : `Page could not be opened: ${(r as { error: Error }).error?.message ?? page}` },
     };
     if (page && !page.ok) ev.fields = { note: `Page could not be opened: ${page.error}` };
+    if (jina) {
+      ev.title = jina.title ?? ev.title;
+      ev.excerpt = jina.description ?? ev.excerpt;
+      ev.fields = { ...ev.fields, reader: "Text read via Jina Reader (no image taken)" };
+    }
+    if (l.lead.via) ev.fields = { ...ev.fields, "found via": l.lead.via };
     evidenceRows.push(ev);
     // Lead image of the page as a candidate incident visual (never fetched unless rights clear).
     if (page?.ok && page.leadImage) {
@@ -285,6 +347,16 @@ async function runSearch(storyId: string, runId: string) {
       };
       assetsOut.push(a);
     }
+  }
+  for (const l of headlines) {
+    const inc = incs.find((i) => i.id === l.incidentId)!.data;
+    const eid = newId("ev");
+    evidenceRows.push({
+      id: eid, storyId, searchRunId: runId, mode: "live", url: l.lead.url, publisher: l.lead.source ?? l.lead.domain ?? hostOf(l.lead.url), sourceFamily: "", kind: "article", language: l.lang,
+      title: l.lead.title, excerpt: l.lead.snippet,
+      publishedAt: l.lead.publishedAt ? parseSourceTime(l.lead.publishedAt, `News feed publication time (${l.lead.via ?? "feed"})`, inc.location.timezone) : UNKNOWN_TIME("Not stated in the feed"),
+      retrievedAt, fields: { note: "Dated headline from a news feed. The article was not opened, so no picture is taken from it.", ...(l.lead.domain ? { publisher: l.lead.domain } : {}), "found via": l.lead.via ?? "feed" },
+    });
   }
   for (const l of social) {
     const inc = incs.find((i) => i.id === l.incidentId)!.data;

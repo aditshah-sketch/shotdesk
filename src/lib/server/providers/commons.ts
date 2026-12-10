@@ -137,3 +137,18 @@ export async function uploadHistory(title: string): Promise<{ firstUploader: str
   const first = infos[infos.length - 1];
   return { firstUploader: first?.user ?? null, firstUploadAt: first?.timestamp ?? null, versions: infos.length };
 }
+
+/** One file page by title ("File:…"), with the same metadata as search results. */
+export async function commonsFile(title: string): Promise<CommonsFile | null> {
+  const data = (await call({
+    action: "query",
+    titles: title,
+    prop: "imageinfo|categories",
+    iiprop: "url|extmetadata|user|timestamp|mime|size",
+    iiurlwidth: "640",
+    cllimit: "max",
+    clshow: "!hidden",
+  })) as { query?: { pages?: Array<Record<string, unknown>> } };
+  const p = data.query?.pages?.[0];
+  return p && !p.missing ? toFile(p) : null;
+}

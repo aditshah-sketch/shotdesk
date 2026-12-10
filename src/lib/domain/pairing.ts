@@ -5,7 +5,7 @@
 // below are deterministic.
 
 import { assertsDepiction, evidenceDemandingWords } from "./text";
-import { dateOf, describeTime, relationToIncidentDate } from "./time";
+import { dateOf, describeTime, detectOldPictureWording, relationToIncidentDate } from "./time";
 import type { Asset, Claim, Dimension, DimensionResult, DimState, Incident, Lane, PairingDecision } from "./types";
 
 export interface ModelVisualAssessment {
@@ -103,7 +103,11 @@ export function evaluatePairing(p: PairingInput): PairingDecision {
     dims.role = dim("supported", "Used as labelled context.");
   } else {
     // Event identity and date must be evidenced for current-event use.
-    if (provablyOlder) {
+    const oldWording = provablyOlder ? null : detectOldPictureWording(incidentDate, [asset.description, asset.excerpt].filter(Boolean).join(" ") || null, asset.title);
+    if (oldWording) {
+      dims.date = dim("contradicted", `${oldWording}: the source itself marks this as an older or stand-in picture, not a picture of this incident.`, asset.evidenceIds);
+      dims.event = dim("contradicted", "A picture its own source labels as file, archive or representative cannot show this event.");
+    } else if (provablyOlder) {
       const src = earliest && relationToIncidentDate(earliest.time, incidentDate, tz) === "before" ? earliest : null;
       dims.date = dim(
         "contradicted",

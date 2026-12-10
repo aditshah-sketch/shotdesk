@@ -14,6 +14,12 @@ export interface WebLead {
   dateText: string | null;
   snippet: string | null;
   kind: "news" | "web";
+  /** Exact publication time when the provider states one (RSS pubDate). */
+  publishedAt?: string | null;
+  /** Which provider found it. */
+  via?: "scrapingbee" | "google-news" | "bing-news" | "tavily";
+  /** False for redirect links that cannot be opened (Google News). */
+  openable?: boolean;
 }
 
 export class SearchProviderError extends Error {

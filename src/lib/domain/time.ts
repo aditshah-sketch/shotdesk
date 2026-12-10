@@ -266,3 +266,52 @@ export function refineWithClockTime(t: TimeValue, lead: string): TimeValue {
     basis: `${t.basis}; clock time “${m[0].trim()}”${approx ? " (approximate)" : ""} in the lead sentence, read as local time in ${t.tz}`,
   };
 }
+
+/**
+ * Captions that say the picture is older than the story ("file photo",
+ * "representative image", an earlier year). Newsrooms label reused pictures
+ * this way very consistently, so it is a cheap first check before any date
+ * evidence. Applies to incident use only: a labelled archive picture is fine
+ * as context.
+ */
+const OLD_PICTURE = [
+  /\bfile (?:photo|picture|pic|image)\b/i,
+  /\(file\)/i,
+  /\brepresentative (?:image|photo|picture|pic)\b/i,
+  /\b(?:image|photo|picture) (?:used )?for representation(?:al)? purposes?\b/i,
+  /\brepresentational (?:image|photo|picture)\b/i,
+  /\barchive (?:photo|picture|image|footage)\b/i,
+  /\bstock (?:photo|image|picture)\b/i,
+  /\bimage (?:is )?for illustrat(?:ion|ive) (?:purposes? )?only\b/i,
+  /फ़?ाइल (?:फोटो|फ़ोटो|तस्वीर)|प्रतीकात्मक (?:फोटो|तस्वीर|चित्र)|सांकेतिक (?:फोटो|तस्वीर)/,
+  /கோப்புப் ?படம்/,
+  /ফাইল (?:ছবি|ফটো)|প্রতীকী ছবি/,
+  /ఫైల్ ఫోటో|ప్రతీకాత్మక చిత్రం/,
+  /ಸಾಂದರ್ಭಿಕ ಚಿತ್ರ|ಕಡತ ಚಿತ್ರ/,
+  /ഫയൽ (?:ചിത്രം|ഫോട്ടോ)|പ്രതീകാത്മക ചിത്രം/,
+  /फाइल फोटो|प्रातिनिधिक (?:छायाचित्र|फोटो)/,
+  /فائل فوٹو|علامتی تصویر/,
+  /ફાઇલ (?:ફોટો|તસવીર)|પ્રતીકાત્મક તસવીર/,
+  /ਫਾਈਲ ਫੋਟੋ/,
+];
+
+export function detectOldPictureWording(
+  incidentDate: string | null,
+  caption: string | null | undefined,
+  ...otherText: Array<string | null | undefined>
+): string | null {
+  const hay = [caption, ...otherText].filter(Boolean).join(" ‖ ");
+  for (const re of OLD_PICTURE) {
+    const m = re.exec(hay);
+    if (m) return `Caption or title says “${m[0]}”`;
+  }
+  // An earlier year in the caption itself (not the headline, which may recall history).
+  const year = incidentDate ? Number(incidentDate.slice(0, 4)) : NaN;
+  if (caption && Number.isFinite(year)) {
+    for (const m of caption.matchAll(/\b(19[5-9]\d|20\d\d)\b/g)) {
+      const y = Number(m[1]);
+      if (y < year) return `Caption mentions ${y}, earlier than the incident year ${year}`;
+    }
+  }
+  return null;
+}
