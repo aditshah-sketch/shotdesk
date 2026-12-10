@@ -12,7 +12,7 @@ export default function Languages() {
   const requests = list<{ name: string; requestedAt: string }>("language_requests", {}).map((r) => r.data);
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="font-serif text-2xl font-bold">Language coverage matrix</h1>
+      <h1 className="font-display text-2xl font-bold">Language coverage matrix</h1>
       <p className="mt-2 max-w-3xl text-ink-2">
         Measured, not claimed. Each writing system is tracked separately. <b>Technical availability</b> (fonts, input, export) is not the same as <b>machine-draft quality</b>, and neither is the same as <b>fluent human review</b>. No edition is marked reviewed unless a named person reviewed it.
       </p>

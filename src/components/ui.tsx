@@ -27,9 +27,9 @@ export function Button({ variant = "primary", className, ...p }: React.ButtonHTM
     <button
       {...p}
       className={clsx(
-        "inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-        variant === "primary" && "bg-accent text-white hover:bg-accent-strong",
-        variant === "secondary" && "border border-rule-2 bg-surface text-ink hover:bg-paper",
+        "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        variant === "primary" && "bg-accent text-white shadow-sm shadow-accent/30 hover:bg-accent-strong",
+        variant === "secondary" && "border border-rule-2 bg-surface text-ink hover:border-accent/40 hover:bg-accent-soft",
         variant === "ghost" && "text-ink-2 hover:bg-paper",
         variant === "danger" && "border border-red-fg/30 bg-red-bg text-red-fg hover:bg-red-bg/70",
         className,
@@ -40,7 +40,7 @@ export function Button({ variant = "primary", className, ...p }: React.ButtonHTM
 
 export function Card({ className, children, ...p }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div {...p} className={clsx("rounded-lg border border-rule bg-surface", className)}>
+    <div {...p} className={clsx("rounded-xl border border-rule bg-surface shadow-(--shadow-card)", className)}>
       {children}
     </div>
   );
@@ -66,4 +66,4 @@ export function Field({ label, hint, children, htmlFor }: { label: ReactNode; hi
   );
 }
 
-export const inputCls = "w-full rounded-md border border-rule-2 bg-surface px-3 py-2 text-[15px] text-ink placeholder:text-ink-3 focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30";
+export const inputCls = "w-full rounded-lg border border-rule-2 bg-surface px-3 py-2 text-[15px] text-ink placeholder:text-ink-3 focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30";

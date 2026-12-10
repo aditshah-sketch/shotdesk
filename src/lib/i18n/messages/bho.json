@@ -6,7 +6,7 @@
   "status": "failed",
   "review": "none — machine draft, not reviewed by a fluent speaker",
   "model": "gemini-3.5-flash-lite",
-  "generatedAt": "2026-12-10T11:06:11.924Z",
+  "generatedAt": "2026-12-10T12:27:29.207Z",
   "keys": 0,
   "missingKeys": [
    "app.name",
@@ -229,7 +229,7 @@
   ],
   "placeholderErrors": [],
   "scriptShare": 0,
-  "error": "HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error,"
+  "error": "HTTP 400: {\"error\":{\"message\":\"responseFormat must be set when responseMimeType is set.\",\"code\":\"invalid_request\"}}"
  },
  "messages": {}
 }

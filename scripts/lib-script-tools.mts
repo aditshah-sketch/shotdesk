@@ -38,7 +38,6 @@ export async function geminiJson(opts: { apiKey: string; model: string; system: 
           model: opts.model,
           system_instruction: opts.system,
           input: opts.user,
-          response_mime_type: "application/json",
           generation_config: { temperature: 0.2, max_output_tokens: opts.maxOutputTokens ?? 16000, ...(thinking ? { thinking_level: "low" } : {}) },
           store: false,
         }),

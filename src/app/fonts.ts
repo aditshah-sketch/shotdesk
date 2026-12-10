@@ -1,6 +1,6 @@
 import {
   Noto_Sans,
-  Noto_Serif,
+  Plus_Jakarta_Sans,
   Noto_Sans_Devanagari,
   Noto_Sans_Bengali,
   Noto_Sans_Gujarati,
@@ -20,7 +20,7 @@ import {
 // One font per writing system. Only Latin is preloaded; script fonts load on
 // demand via unicode-range when text in that script is on the page.
 export const latn = Noto_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-latn", display: "swap" });
-export const serif = Noto_Serif({ subsets: ["latin"], variable: "--font-serif", display: "swap", weight: ["600", "700"] });
+export const display = Plus_Jakarta_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-jakarta", display: "swap", weight: ["500", "600", "700", "800"] });
 export const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-deva", display: "swap", preload: false });
 export const beng = Noto_Sans_Bengali({ subsets: ["bengali"], variable: "--font-beng", display: "swap", preload: false });
 export const gujr = Noto_Sans_Gujarati({ subsets: ["gujarati"], variable: "--font-gujr", display: "swap", preload: false });
@@ -36,4 +36,4 @@ export const olck = Noto_Sans_Ol_Chiki({ subsets: ["ol-chiki"], variable: "--fon
 export const mtei = Noto_Sans_Meetei_Mayek({ subsets: ["meetei-mayek"], variable: "--font-mtei", display: "swap", preload: false });
 export const jpan = Noto_Sans_JP({ subsets: ["latin"], variable: "--font-jpan", display: "swap", preload: false });
 
-export const fontVariables = [latn, serif, deva, beng, gujr, guru, knda, mlym, orya, taml, telu, arab, arabNaskh, olck, mtei, jpan].map((f) => f.variable).join(" ");
+export const fontVariables = [latn, display, deva, beng, gujr, guru, knda, mlym, orya, taml, telu, arab, arabNaskh, olck, mtei, jpan].map((f) => f.variable).join(" ");

@@ -87,7 +87,7 @@ export function Workspace({ initial, dict }: { initial: V; dict: Dict }) {
             {v.story.analysisModel ? ` (${v.story.analysisModel})` : ""}
             {v.story.analysisError ? ` · model unavailable, rules used: ${v.story.analysisError}` : ""}
           </p>
-          <h1 className="mt-1 font-serif text-2xl font-bold leading-tight">{v.story.title}</h1>
+          <h1 className="mt-1 font-display text-2xl font-bold leading-tight">{v.story.title}</h1>
         </div>
         <div className="flex items-end gap-2">
           <LanguagePicker t={t} label="Reader edition" value={readerTag} onChange={setReaderTag} compact />

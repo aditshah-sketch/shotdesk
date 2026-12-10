@@ -18,7 +18,7 @@ export default async function Stories(props: PageProps<"/stories">) {
   const section = TAXONOMY.find((s) => s.id === f.section);
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="font-serif text-2xl font-bold">Stories</h1>
+      <h1 className="font-display text-2xl font-bold">Stories</h1>
       <form className="mt-4 flex flex-wrap items-end gap-3" method="get">
         <label className="text-[12.5px] text-ink-3">
           Desk

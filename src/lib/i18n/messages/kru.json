@@ -6,7 +6,7 @@
   "status": "failed",
   "review": "none — machine draft, not reviewed by a fluent speaker",
   "model": "gemini-3.5-flash-lite",
-  "generatedAt": "2026-12-10T10:24:45.953Z",
+  "generatedAt": "2026-12-10T12:28:59.397Z",
   "keys": 0,
   "missingKeys": [
    "app.name",
@@ -229,7 +229,7 @@
   ],
   "placeholderErrors": [],
   "scriptShare": 0,
-  "error": "HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later"
+  "error": "HTTP 400: {\"error\":{\"message\":\"responseFormat must be set when responseMimeType is set.\",\"code\":\"invalid_request\"}}"
  },
  "messages": {}
 }

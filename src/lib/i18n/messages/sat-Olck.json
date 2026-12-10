@@ -6,7 +6,7 @@
   "status": "failed",
   "review": "none — machine draft, not reviewed by a fluent speaker",
   "model": "gemini-3.5-flash-lite",
-  "generatedAt": "2026-12-10T10:54:13.591Z",
+  "generatedAt": "2026-12-10T12:26:19.917Z",
   "keys": 0,
   "missingKeys": [
    "app.name",
@@ -229,7 +229,7 @@
   ],
   "placeholderErrors": [],
   "scriptShare": 0,
-  "error": "fetch failed"
+  "error": "HTTP 400: {\"error\":{\"message\":\"responseFormat must be set when responseMimeType is set.\",\"code\":\"invalid_request\"}}"
  },
  "messages": {}
 }

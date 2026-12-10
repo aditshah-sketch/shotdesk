@@ -119,7 +119,7 @@ export default async function Reader(props: PageProps<"/read/[id]">) {
                 {status !== "reviewed" && status !== "human-authored" ? <span {...L} className="mt-1 block text-[12.5px] text-ink-3">{t("reader.machineDisclosure")}</span> : null}
               </p>
             ) : null}
-            <h1 className="font-serif text-[28px] font-bold leading-snug">{headline ?? story.data.title}</h1>
+            <h1 className="font-display text-[28px] font-bold leading-snug">{headline ?? story.data.title}</h1>
 
             <section className="mt-5 rounded-lg border border-rule bg-surface p-4" aria-labelledby="ww">
               <h2 {...L} id="ww" className="text-[13px] font-semibold text-ink-3">

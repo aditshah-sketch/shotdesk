@@ -12,9 +12,9 @@
   "placeholderErrors": [],
   "scriptShare": 0.995,
   "error": null,
-  "foreignScriptRepaired": 2,
+  "foreignScriptRepaired": 0,
   "removedForForeignScript": [],
-  "repairedAt": "2026-12-10T10:15:04.616Z"
+  "repairedAt": "2026-12-10T12:31:55.582Z"
  },
  "messages": {
   "app.name": "ShotDesk",

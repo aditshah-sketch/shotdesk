@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T11:08:14.551Z",
+ "generatedAt": "2026-12-10T12:36:22.069Z",
  "method": "Codepoint coverage of the app's Noto fonts (Google Fonts TTFs) for every character in each machine-draft UI catalogue and smoke-test translation. Coverage only — not shaping, joining, line-breaking or legibility, which require inspecting rendered output.",
  "languages": {
   "as": {
@@ -401,11 +401,11 @@
   "sat-Orya": {
    "font": "Noto Sans Oriya",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 38,
-   "coveredByFallback": 0,
+   "codepointsChecked": 141,
+   "coveredByFallback": 15,
    "missing": [
     "U+1C65 ᱥ",
     "U+1C6E ᱮ",
@@ -723,12 +723,18 @@
   "gon-Telu": {
    "font": "Noto Sans Telugu",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 45,
-   "coveredByFallback": 0,
+   "codepointsChecked": 143,
+   "coveredByFallback": 8,
    "missing": [
+    "U+0D15 ക",
+    "U+0D3E ാ",
+    "U+0D32 ല",
+    "U+0BAA ப",
+    "U+0BCD ்",
+    "U+0B9F ட",
     "U+0C85 ಅ",
     "U+0C97 ಗ",
     "U+0CCD ್",

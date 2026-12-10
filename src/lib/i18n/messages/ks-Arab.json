@@ -18,13 +18,9 @@
   "placeholderErrors": [],
   "scriptShare": 0.985,
   "error": null,
-  "removedForForeignScript": [
-   "lang.uiMissing",
-   "reader.reported",
-   "reader.unknown",
-   "c.submit",
-   "tax.public-safety.missing-persons"
-  ]
+  "removedForForeignScript": [],
+  "foreignScriptRepaired": 0,
+  "repairedAt": "2026-12-10T12:31:55.574Z"
  },
  "messages": {
   "app.name": "ShotDesk",
