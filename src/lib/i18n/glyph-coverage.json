@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T12:36:22.069Z",
+ "generatedAt": "2026-12-10T12:49:20.072Z",
  "method": "Codepoint coverage of the app's Noto fonts (Google Fonts TTFs) for every character in each machine-draft UI catalogue and smoke-test translation. Coverage only — not shaping, joining, line-breaking or legibility, which require inspecting rendered output.",
  "languages": {
   "as": {
@@ -49,12 +49,23 @@
   "gu": {
    "font": "Noto Sans Gujarati",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 43,
+   "codepointsChecked": 102,
    "coveredByFallback": 0,
-   "missing": []
+   "missing": [
+    "U+B2E4 다",
+    "U+C2DC 시",
+    "U+0642 ق",
+    "U+0627 ا",
+    "U+0646 ن",
+    "U+0648 و",
+    "U+0633 س",
+    "U+0632 ز",
+    "U+06CC ی",
+    "U+0989 উ"
+   ]
   },
   "hi": {
    "font": "Noto Sans Devanagari",
@@ -146,10 +157,10 @@
   "gom-Latn": {
    "font": "Noto Sans",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 36,
+   "codepointsChecked": 70,
    "coveredByFallback": 0,
    "missing": []
   },
@@ -176,12 +187,15 @@
   "mni-Mtei": {
    "font": "Noto Sans Meetei Mayek",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 38,
+   "codepointsChecked": 84,
    "coveredByFallback": 0,
-   "missing": []
+   "missing": [
+    "U+0DCA ්",
+    "U+0DBB ර"
+   ]
   },
   "mni-Beng": {
    "font": "Noto Sans Bengali",
@@ -256,12 +270,21 @@
   "or": {
    "font": "Noto Sans Oriya",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 49,
-   "coveredByFallback": 0,
-   "missing": []
+   "codepointsChecked": 111,
+   "coveredByFallback": 8,
+   "missing": [
+    "U+0996 খ",
+    "U+09BE া",
+    "U+0A48 ੈ",
+    "U+0A02 ਂ",
+    "U+0985 অ",
+    "U+09A8 ন",
+    "U+09CD ্",
+    "U+09A4 ত"
+   ]
   },
   "pa-Guru": {
    "font": "Noto Sans Gurmukhi",
@@ -279,22 +302,76 @@
   "pa-Arab": {
    "font": "Noto Nastaliq Urdu",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 37,
-   "coveredByFallback": 0,
-   "missing": []
+   "codepointsChecked": 146,
+   "coveredByFallback": 5,
+   "missing": [
+    "U+099F ট",
+    "U+0A26 ਦ",
+    "U+0A40 ੀ",
+    "U+0A48 ੈ",
+    "U+0A15 ਕ",
+    "U+0A38 ਸ",
+    "U+0A1F ਟ",
+    "U+0A30 ਰ",
+    "U+0A47 ੇ",
+    "U+0A4B ੋ",
+    "U+0A70 ੰ",
+    "U+0A3F ਿ",
+    "U+0A71 ੱ",
+    "U+0A25 ਥ",
+    "U+0A02 ਂ",
+    "U+0995 ক",
+    "U+0A18 ਘ",
+    "U+0A28 ਨ",
+    "U+0A3E ਾ",
+    "U+0A24 ਤ",
+    "U+0A2E ਮ",
+    "U+0A05 ਅ",
+    "U+0A39 ਹ",
+    "U+0A07 ਇ",
+    "U+0A06 ਆ",
+    "U+0A08 ਈ",
+    "U+0A2A ਪ",
+    "U+0A17 ਗ",
+    "U+0A35 ਵ",
+    "U+0A32 ਲ",
+    "U+0A16 ਖ",
+    "U+0A1C ਜ",
+    "U+0A1A ਚ",
+    "U+0A23 ਣ",
+    "U+0A2B ਫ",
+    "U+0A4D ੍",
+    "U+0A21 ਡ",
+    "U+0A3C ਼",
+    "U+0A2C ਬ",
+    "U+0A42 ੂ",
+    "U+0A09 ਉ",
+    "U+0A41 ੁ",
+    "U+0A27 ਧ",
+    "U+0A1B ਛ",
+    "U+0A2D ਭ",
+    "U+099C জ"
+   ]
   },
   "sa": {
    "font": "Noto Sans Devanagari",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 43,
+   "codepointsChecked": 98,
    "coveredByFallback": 0,
-   "missing": []
+   "missing": [
+    "U+0CBE ಾ",
+    "U+0C82 ಂ",
+    "U+0CB6 ಶ",
+    "U+09B0 র",
+    "U+09A3 ণ",
+    "U+09C7 ে"
+   ]
   },
   "sat-Olck": {
    "font": "Noto Sans Ol Chiki",
@@ -446,12 +523,55 @@
   "sat-Latn": {
    "font": "Noto Sans",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 37,
-   "coveredByFallback": 0,
-   "missing": []
+   "codepointsChecked": 120,
+   "coveredByFallback": 2,
+   "missing": [
+    "U+1C5F ᱟ",
+    "U+1C63 ᱣ",
+    "U+1C60 ᱠ",
+    "U+1C5B ᱛ",
+    "U+1C77 ᱷ",
+    "U+1C5A ᱚ",
+    "U+1C6F ᱯ",
+    "U+1C72 ᱲ",
+    "U+1C66 ᱦ",
+    "U+1C64 ᱤ",
+    "U+1C6D ᱭ",
+    "U+1C79 ᱹ",
+    "U+1C6E ᱮ",
+    "U+1C70 ᱰ",
+    "U+1C65 ᱥ",
+    "U+1C71 ᱱ",
+    "U+1C74 ᱴ",
+    "U+1C68 ᱨ",
+    "U+1C62 ᱢ",
+    "U+1C75 ᱵ",
+    "U+10D2 გ",
+    "U+10D0 ა",
+    "U+1C5C ᱜ",
+    "U+1C69 ᱩ",
+    "U+1C6C ᱬ",
+    "U+0B47 େ",
+    "U+1C61 ᱡ",
+    "U+1C78 ᱸ",
+    "U+1C67 ᱧ",
+    "U+1C5D ᱝ",
+    "U+1C5E ᱞ",
+    "U+1C6A ᱪ",
+    "U+1C7C ᱼ",
+    "U+1C7E ᱾",
+    "U+1C6B ᱫ",
+    "U+1C7D ᱽ",
+    "U+1C76 ᱶ",
+    "U+0A4B ੋ",
+    "U+1C73 ᱳ",
+    "U+1C7A ᱺ",
+    "U+0B3E ା",
+    "U+0B28 ନ"
+   ]
   },
   "sd-Arab": {
    "font": "Noto Naskh Arabic",
@@ -486,30 +606,46 @@
   "te": {
    "font": "Noto Sans Telugu",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 45,
-   "coveredByFallback": 0,
-   "missing": []
+   "codepointsChecked": 115,
+   "coveredByFallback": 10,
+   "missing": [
+    "U+0D28 ന",
+    "U+0D19 ങ",
+    "U+0D4D ്",
+    "U+0D7E ൾ",
+    "U+0BBF ி",
+    "U+0BAF ய",
+    "U+0BA4 த",
+    "U+0BC1 ு",
+    "U+0CBE ಾ",
+    "U+0CA3 ಣ",
+    "U+0627 ا",
+    "U+0644 ل"
+   ]
   },
   "ur": {
    "font": "Noto Nastaliq Urdu",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 37,
-   "coveredByFallback": 0,
-   "missing": []
+   "codepointsChecked": 91,
+   "coveredByFallback": 4,
+   "missing": [
+    "U+D2B8 트",
+    "U+B85C 로"
+   ]
   },
   "bho": {
    "font": "Noto Sans Devanagari",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 43,
+   "codepointsChecked": 96,
    "coveredByFallback": 0,
    "missing": []
   },
@@ -569,20 +705,20 @@
   "kha": {
    "font": "Noto Sans",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 33,
+   "codepointsChecked": 69,
    "coveredByFallback": 0,
    "missing": []
   },
   "grt": {
    "font": "Noto Sans",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 35,
+   "codepointsChecked": 67,
    "coveredByFallback": 0,
    "missing": []
   },
@@ -653,10 +789,10 @@
   "awa": {
    "font": "Noto Sans Devanagari",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 42,
+   "codepointsChecked": 96,
    "coveredByFallback": 0,
    "missing": []
   },
@@ -673,10 +809,10 @@
   "hne": {
    "font": "Noto Sans Devanagari",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 44,
+   "codepointsChecked": 99,
    "coveredByFallback": 0,
    "missing": []
   },
@@ -713,12 +849,15 @@
   "gon-Deva": {
    "font": "Noto Sans Devanagari",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 0
    },
-   "codepointsChecked": 0,
+   "codepointsChecked": 97,
    "coveredByFallback": 0,
-   "missing": []
+   "missing": [
+    "U+0CB2 ಲ",
+    "U+0CCD ್"
+   ]
   },
   "gon-Telu": {
    "font": "Noto Sans Telugu",
@@ -774,10 +913,10 @@
   "kru": {
    "font": "Noto Sans Devanagari",
    "textSources": {
-    "uiKeys": 0,
+    "uiKeys": 217,
     "smokeSamples": 3
    },
-   "codepointsChecked": 43,
+   "codepointsChecked": 98,
    "coveredByFallback": 0,
    "missing": []
   },
