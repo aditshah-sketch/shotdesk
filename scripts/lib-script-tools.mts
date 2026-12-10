@@ -28,16 +28,35 @@ export async function geminiJson(opts: { apiKey: string; model: string; system: 
     if (wait) await sleep(wait);
     lastCall = Date.now();
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(opts.model)}:generateContent`, {
+      // Interactions API first (newer keys only accept it), then generateContent.
+      const thinking = /^gemini-[3-9]/.test(opts.model);
+      let res = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
         method: "POST",
         headers: { "content-type": "application/json", "x-goog-api-key": opts.apiKey },
         signal: AbortSignal.timeout(120_000),
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: opts.system }] },
-          contents: [{ role: "user", parts: [{ text: opts.user }] }],
-          generationConfig: { responseMimeType: "application/json", maxOutputTokens: opts.maxOutputTokens ?? 16000, temperature: 0.2, ...(/^gemini-[3-9]/.test(opts.model) ? { thinkingConfig: { thinkingLevel: "low" } } : {}) },
+          model: opts.model,
+          system_instruction: opts.system,
+          input: opts.user,
+          response_mime_type: "application/json",
+          generation_config: { temperature: 0.2, max_output_tokens: opts.maxOutputTokens ?? 16000, ...(thinking ? { thinking_level: "low" } : {}) },
+          store: false,
         }),
       });
+      let interactions = true;
+      if (res.status === 404) {
+        interactions = false;
+        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(opts.model)}:generateContent`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": opts.apiKey },
+          signal: AbortSignal.timeout(120_000),
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: opts.system }] },
+            contents: [{ role: "user", parts: [{ text: opts.user }] }],
+            generationConfig: { responseMimeType: "application/json", maxOutputTokens: opts.maxOutputTokens ?? 16000, temperature: 0.2, ...(thinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}) },
+          }),
+        });
+      }
       const raw = await res.text();
       if (res.status === 429 || res.status >= 500) {
         lastErr = new Error(`HTTP ${res.status}: ${raw.slice(0, 160)}`);
@@ -45,14 +64,23 @@ export async function geminiJson(opts: { apiKey: string; model: string; system: 
         continue;
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${raw.slice(0, 300)}`);
-      const d = JSON.parse(raw) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> }; finishReason?: string }> };
-      const c = d.candidates?.[0];
-      const text = (c?.content?.parts ?? []).filter((p) => !p.thought && p.text).map((p) => p.text).join("");
-      if (!text) throw new Error(`Empty response (${c?.finishReason})`);
+      let text = "";
+      let finish = "";
+      if (interactions) {
+        const d = JSON.parse(raw) as { status?: string; steps?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }> };
+        finish = d.status ?? "";
+        text = (d.steps ?? []).filter((x) => x.type === "model_output").flatMap((x) => x.content ?? []).filter((c) => c.text).map((c) => c.text).join("");
+      } else {
+        const d = JSON.parse(raw) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> }; finishReason?: string }> };
+        const c = d.candidates?.[0];
+        finish = c?.finishReason ?? "";
+        text = (c?.content?.parts ?? []).filter((p) => !p.thought && p.text).map((p) => p.text).join("");
+      }
+      if (!text) throw new Error(`Empty response (${finish})`);
       try {
         return JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
       } catch {
-        throw new Error(`Invalid JSON (finish ${c?.finishReason}): ${text.slice(0, 120)}`);
+        throw new Error(`Invalid JSON (finish ${finish}): ${text.slice(0, 120)}`);
       }
     } catch (e) {
       lastErr = e as Error;

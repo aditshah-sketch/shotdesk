@@ -53,7 +53,7 @@ Open http://localhost:3400.
 
 | Variable | Purpose |
 |---|---|
-| `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | Script analysis, image reading and translation (server-only). If the primary model is overloaded, ShotDesk retries and then switches to the fallback model. |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | Script analysis, image reading and translation (server-only). Calls go through Gemini's Interactions API (newer keys accept only this) and fall back to `generateContent` for older keys. If the primary model is overloaded, ShotDesk retries and then switches to the fallback model. |
 | `SCRAPINGBEE_API_KEY`, `SCRAPINGBEE_MAX_SEARCHES_PER_RUN` | Paid Google news search, used only when the free feeds are thin; capped per run (default 3) |
 | `TAVILY_API_KEY` | Optional news search, tried before the paid search when the free feeds are thin |
 | `JINA_API_KEY` | Optional. Jina Reader reads pages ShotDesk's own reader cannot open (title and date only, never images). Works without a key at a low rate |

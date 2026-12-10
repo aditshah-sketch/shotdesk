@@ -51,7 +51,7 @@ Export files were inspected by hand: `shot-list.txt`, `manifest.json`, `credits.
 
 | Use | Source or tool |
 |---|---|
-| Script understanding, image reading, translation drafts and back-translation | Google Gemini REST (`gemini-3.5-flash-lite`, falling back to `gemini-flash-lite-latest` after retries) |
+| Script understanding, image reading, translation drafts and back-translation | Google Gemini REST via the Interactions API, falling back to `generateContent` (`gemini-3.5-flash-lite`, then `gemini-flash-lite-latest` after retries) |
 | Incident discovery, free first | Google News RSS (last 48 hours, exact publication times; links are Google redirects, kept as dated headlines and not opened) and Bing News RSS (real article links, opened and inspected; Bing's thumbnails are never used). Keyless |
 | Incident discovery, fallback | Tavily news search (optional key), then Google results via the ScrapingBee Google API. Both are used only when the free feeds return fewer than four leads. Capped per run, cached for 30 minutes |
 | Openly licensed context images | Wikimedia Commons API (`extmetadata` licences); Openverse API |

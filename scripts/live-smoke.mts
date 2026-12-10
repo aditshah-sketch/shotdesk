@@ -47,7 +47,19 @@ await timed("gemini", async () => {
   const key = env.GEMINI_API_KEY;
   if (!key) throw new Error("skipped: GEMINI_API_KEY not set");
   const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+  let r = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({ model, input: "Reply with the single word: ready", store: false }),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (r.ok) {
+    const j = (await r.json()) as { steps?: Array<{ type?: string; content?: Array<{ text?: string }> }> };
+    const t = (j.steps ?? []).filter((s) => s.type === "model_output").flatMap((s) => s.content ?? []).map((c) => c.text ?? "").join("");
+    return `${model} answered “${t.trim().slice(0, 20)}” (Interactions API)`;
+  }
+  if (r.status !== 404) throw new Error(`HTTP ${r.status} from ${model} (Interactions API)`);
+  r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({ contents: [{ parts: [{ text: "Reply with the single word: ready" }] }] }),
