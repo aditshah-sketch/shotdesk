@@ -46,7 +46,7 @@ Open http://localhost:3400.
 
 - **No keys:** the labelled fixture demo still works. Click **Open the labelled fixture demo** on the home page. It is a fictional incident, clearly marked, and makes no live calls.
 - **Live mode:** set `GEMINI_API_KEY` (analysis, vision, translation) and `SCRAPINGBEE_API_KEY` (Google web and news search). Wikimedia Commons and Openverse need no key.
-- **Editor password:** set `EDITOR_PASSWORD` to require sign-in. In a hosted production setup (a production build on Vercel, or with `SHOTDESK_HOSTED=1`), editor routes refuse all access until a password is set. There is no development bypass.
+- **Editor password:** set `EDITOR_PASSWORD` to require sign-in. In a hosted production setup (a production build on Vercel, or with `SHOTDESK_HOSTED=1`), editor routes refuse all access until a password is set, unless the owner explicitly sets `SHOTDESK_OPEN_ACCESS=1`.
 
 ### Environment
 
@@ -62,7 +62,7 @@ Open http://localhost:3400.
 
 ### Hosted on Vercel
 
-Live at **https://shotdesk-amber.vercel.app**. Editor pages need the editor password; reader pages and contributor links are public.
+Live at **https://shotdesk-amber.vercel.app**. At the owner's request, this deployment is **fully open**: no password, `SHOTDESK_OPEN_ACCESS=1`. Anyone with the link can use the editor, run live searches (which spend the provider credits) and see contributor uploads. To lock it again, set `EDITOR_PASSWORD` and remove `SHOTDESK_OPEN_ACCESS`.
 
 When `DATABASE_URL` is set, ShotDesk stores everything in Postgres (Neon) instead of SQLite, including contributor uploads, so every serverless instance sees the same data. The store keeps its synchronous API: queries run on a worker thread that holds one connection, and the calling thread waits for each answer. That is simple and correct, but slower than a native async driver (a page makes a few dozen round trips of about 5–20 ms each).
 
@@ -70,7 +70,7 @@ When `DATABASE_URL` is set, ShotDesk stores everything in Postgres (Neon) instea
 vercel deploy --prod --archive=tgz
 ```
 
-Production variables: `DATABASE_URL`, `GEMINI_*`, `SCRAPINGBEE_*`, `NEWSROOM_NAME`, `EDITOR_PASSWORD`. `VERCEL=1` is set by the platform and switches the editor routes into hosted mode.
+Production variables: `DATABASE_URL`, `GEMINI_*`, `SCRAPINGBEE_*`, `NEWSROOM_NAME`, `SHOTDESK_OPEN_ACCESS=1` (or `EDITOR_PASSWORD` to require sign-in). `VERCEL=1` is set by the platform and switches the editor routes into hosted mode.
 
 ### Single-instance deployment
 

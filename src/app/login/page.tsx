@@ -4,7 +4,7 @@ import { config } from "@/lib/server/config";
 export default async function Login(props: PageProps<"/login">) {
   const sp = await props.searchParams;
   const next = typeof sp.next === "string" && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : "/";
-  const disabled = config.isHostedProduction() && !config.editorPassword();
+  const disabled = config.isHostedProduction() && !config.editorPassword() && !config.openAccess();
   return (
     <div className="mx-auto max-w-sm px-4 py-16">
       <h1 className="font-serif text-2xl font-bold">Editor sign-in</h1>

@@ -66,7 +66,9 @@ export function checkPassword(pw: string): boolean {
 
 export async function isEditor(): Promise<boolean> {
   const pw = config.editorPassword();
-  if (!pw) return !config.isHostedProduction();
+  // No password: open locally, and on a hosted deployment only when the owner
+  // has explicitly chosen open access (SHOTDESK_OPEN_ACCESS=1).
+  if (!pw) return !config.isHostedProduction() || config.openAccess();
   const c = (await cookies()).get(COOKIE)?.value;
   if (!c) return false;
   const i = c.lastIndexOf(".");
