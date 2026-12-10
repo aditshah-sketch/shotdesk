@@ -72,6 +72,8 @@ vercel deploy --prod --archive=tgz
 
 Production variables: `DATABASE_URL`, `GEMINI_*`, `SCRAPINGBEE_*`, `NEWSROOM_NAME`, `SHOTDESK_OPEN_ACCESS=1` (or `EDITOR_PASSWORD` to require sign-in). `VERCEL=1` is set by the platform and switches the editor routes into hosted mode.
 
+To run your own copy on a separate Vercel account, see [docs/DEPLOY_YOUR_OWN.md](docs/DEPLOY_YOUR_OWN.md).
+
 ### Single-instance deployment
 
 ShotDesk stores data in a SQLite file and keeps uploads on local disk. Deploy it as a **single long-running Node instance** with a persistent volume:
